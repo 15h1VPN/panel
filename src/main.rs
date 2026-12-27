@@ -327,6 +327,35 @@ async fn register_node(
     json(serde_json::json!({"node": id}))
 }
 
+#[derive(Deserialize)]
+struct RouteChange {
+    route: Option<String>,
+}
+
+async fn set_user_route(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(change): Json<RouteChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    if let Some(route) = &change.route {
+        valid_name(route, "route")?;
+        if !config.nodes.get(route).is_some_and(|n| n.enabled && n.exit) {
+            return Err(fail("route must be an enabled exit"));
+        }
+    }
+    let user = config
+        .users
+        .get_mut(&name)
+        .ok_or((StatusCode::NOT_FOUND, "no user".to_string()))?;
+    user.route = change.route;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name}))
+}
+
 async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Api {
     let config = app.state.lock().await;
     let node = config
@@ -396,6 +425,7 @@ fn main() -> Result {
         .route("/api/node/{id}/register", post(register_node))
         .route("/api/user", post(create_user))
         .route("/api/user/{name}", post(set_user))
+        .route("/api/user/{name}/route", post(set_user_route))
         .fallback(get(ui))
         .with_state(app);
     let addr = env::var("VPN_BIND").unwrap_or_else(|_| "127.0.0.1:3000".into());
