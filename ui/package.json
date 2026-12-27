@@ -1,1 +1,15 @@
-{"name":"vpn-lite-ui","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"crystallix-ui":"file:/root/crystallix-ui","svelte":"^5.63.0","esbuild":"^0.28.2"},"devDependencies":{}}
+{
+  "name": "15h1vpn-panel-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/unbounded": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "crystallix-ui": "git+https://github.com/15h1VPN/1r15UI.git#7caa800",
+    "esbuild": "^0.28.2",
+    "svelte": "^5.63.0"
+  }
+}
