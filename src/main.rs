@@ -16,6 +16,10 @@ use std::{
 };
 use tokio::sync::Mutex;
 
+const SERVER_NAME: &str = "www.microsoft.com";
+const SHORT_ID: &str = "0123456789abcdef";
+const XHTTP_PATH: &str = "/iris";
+
 type Failure = (StatusCode, String);
 type Api = std::result::Result<Json<serde_json::Value>, Failure>;
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
@@ -390,6 +394,42 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
     )
 }
 
+async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let config = app.state.lock().await;
+    let Some(user) = config.users.values().find(|u| u.enabled && u.uuid == id) else {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    };
+    let mut links = Vec::new();
+    for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
+        if let Some(pbk) = &node.reality_pub {
+            links.push(format!(
+                "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#15h1VPN-{}",
+                user.uuid,
+                node.address,
+                pbk,
+                SERVER_NAME,
+                SHORT_ID,
+                XHTTP_PATH.replace('/', "%2F"),
+                node.id
+            ));
+        }
+    }
+    if links.is_empty() {
+        return (StatusCode::NOT_FOUND, "no entry nodes").into_response();
+    }
+    use base64::Engine;
+    let body = base64::engine::general_purpose::STANDARD.encode(links.join("\n"));
+    (
+        [
+            ("content-type", "text/plain; charset=utf-8"),
+            ("cache-control", "no-store"),
+        ],
+        body,
+    )
+        .into_response()
+}
+
 async fn ui() -> axum::response::Response {
     use axum::{body::Body, http::Response, response::IntoResponse};
     Response::builder()
@@ -426,6 +466,7 @@ fn main() -> Result {
         .route("/api/user", post(create_user))
         .route("/api/user/{name}", post(set_user))
         .route("/api/user/{name}/route", post(set_user_route))
+        .route("/sub/{uuid}", get(subscription))
         .fallback(get(ui))
         .with_state(app);
     let addr = env::var("VPN_BIND").unwrap_or_else(|_| "127.0.0.1:3000".into());

@@ -66,6 +66,25 @@ async function toggleUser(user: User) {
   await api(`/api/user/${user.name}`, "POST", { enabled: !user.enabled });
   await refresh();
 }
+
+async function setRoute(user: User, route: string) {
+  try {
+    await api(`/api/user/${user.name}/route`, "POST", { route: route || null });
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+let copiedFor = $state("");
+async function copySub(user: User) {
+  try {
+    await navigator.clipboard.writeText(`${location.origin}/sub/${user.uuid}`);
+    copiedFor = user.name;
+  } catch {
+    copiedFor = "";
+  }
+}
 </script>
 
 <header>
@@ -143,7 +162,11 @@ async function toggleUser(user: User) {
     <div class="cx-row">
       <b>{u.name}</b><code>{u.uuid}</code>
       <span>{u.enabled ? "активен" : "отключён"}</span>
-      <span>{u.route ? `через ${u.route}` : "прямой"}</span>
+      <select aria-label={`Маршрут ${u.name}`} value={u.route ?? ""} onchange={(e) => setRoute(u, e.currentTarget.value)}>
+        <option value="">Напрямую</option>
+        {#each nodes.filter((n) => n.exit) as n}<option value={n.id}>{n.id}</option>{/each}
+      </select>
+      <Button variant="outline" onclick={() => copySub(u)}>{copiedFor === u.name ? "Ссылка скопирована" : "Копировать подписку"}</Button>
       <Button variant="outline" onclick={() => toggleUser(u)}>{u.enabled ? "Отключить" : "Включить"}</Button>
     </div>
   {/each}
