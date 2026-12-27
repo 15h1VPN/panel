@@ -1,0 +1,369 @@
+use axum::{
+    Json, Router,
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode},
+    routing::{get, post},
+};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::BTreeMap,
+    env,
+    fs::{self, File},
+    io::Write,
+    os::unix::fs::{DirBuilderExt, OpenOptionsExt},
+    path::PathBuf,
+    sync::Arc,
+};
+use tokio::sync::Mutex;
+
+type Failure = (StatusCode, String);
+type Api = std::result::Result<Json<serde_json::Value>, Failure>;
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+
+#[derive(Clone, Serialize, Deserialize)]
+struct Node {
+    id: String,
+    address: String,
+    entry: bool,
+    exit: bool,
+    enabled: bool,
+    key: String,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct User {
+    name: String,
+    uuid: String,
+    route: Option<String>,
+    enabled: bool,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct Config {
+    #[serde(default)]
+    nodes: BTreeMap<String, Node>,
+    #[serde(default)]
+    users: BTreeMap<String, User>,
+}
+
+#[derive(Clone)]
+struct App {
+    data: Arc<PathBuf>,
+    admin: Arc<String>,
+    state: Arc<Mutex<Config>>,
+}
+
+impl App {
+    fn load(data: &std::path::Path) -> Config {
+        fs::read(data.join("config.json"))
+            .ok()
+            .and_then(|s| serde_json::from_slice(&s).ok())
+            .unwrap_or_default()
+    }
+
+    fn save(&self, config: &Config) -> Result {
+        let dir = File::open(&*self.data)?;
+        dir.lock()?;
+        let tmp = format!(
+            "{}/.config-{}.json",
+            self.data.display(),
+            std::process::id()
+        );
+        let mut file = File::options()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&tmp)?;
+        let out = (|| -> Result {
+            file.write_all(&serde_json::to_vec(config)?)?;
+            file.sync_all()?;
+            fs::rename(&tmp, self.data.join("config.json"))?;
+            dir.sync_all()?;
+            Ok(())
+        })();
+        if out.is_err() {
+            let _ = fs::remove_file(&tmp);
+        }
+        out
+    }
+}
+
+fn denied(app: &App, headers: &HeaderMap) -> std::result::Result<(), Failure> {
+    let expected = format!("Bearer {}", app.admin);
+    if headers.get("authorization").and_then(|h| h.to_str().ok()) == Some(expected.as_str()) {
+        Ok(())
+    } else {
+        Err((StatusCode::UNAUTHORIZED, "unauthorized".into()))
+    }
+}
+
+fn fail(message: &str) -> Failure {
+    (StatusCode::BAD_REQUEST, message.into())
+}
+
+fn valid_name(value: &str, what: &str) -> std::result::Result<(), Failure> {
+    if value.is_empty()
+        || value.len() > 63
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
+    {
+        return Err(fail(&format!("invalid {what}")));
+    }
+    Ok(())
+}
+
+fn valid_uuid(id: &str) -> bool {
+    id.len() == 36
+        && id.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 8 | 13 | 18 | 23) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
+}
+
+fn json<T: Serialize>(value: T) -> Api {
+    Ok(Json(
+        serde_json::to_value(value).map_err(|e| fail(&e.to_string()))?,
+    ))
+}
+
+async fn health() -> &'static str {
+    "ok"
+}
+
+/// Admin view: nodes, users and the enabled exits that entries forward to.
+async fn overview(State(app): State<App>, headers: HeaderMap) -> Api {
+    denied(&app, &headers)?;
+    let config = app.state.lock().await;
+    let mut users: Vec<_> = config.users.values().collect();
+    users.sort_by(|a, b| a.name.cmp(&b.name));
+    let mut nodes: Vec<_> = config.nodes.values().collect();
+    nodes.sort_by(|a, b| a.id.cmp(&b.id));
+    json(serde_json::json!({"nodes": nodes, "users": users}))
+}
+
+#[derive(Deserialize)]
+struct NodeInput {
+    id: String,
+    address: String,
+    entry: bool,
+    exit: bool,
+    key: String,
+}
+
+async fn create_node(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Json(input): Json<NodeInput>,
+) -> Api {
+    denied(&app, &headers)?;
+    valid_name(&input.id, "node id")?;
+    if input.address.is_empty()
+        || input.address.len() > 255
+        || input
+            .address
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control())
+    {
+        return Err(fail("invalid address"));
+    }
+    if input.key.is_empty() || input.key.len() > 1024 {
+        return Err(fail("invalid key"));
+    }
+    if !input.entry && !input.exit {
+        return Err(fail("node must be entry or exit"));
+    }
+    let mut config = app.state.lock().await;
+    if config.nodes.contains_key(&input.id) {
+        return Err(fail("node exists"));
+    }
+    config.nodes.insert(
+        input.id.clone(),
+        Node {
+            id: input.id.clone(),
+            address: input.address,
+            entry: input.entry,
+            exit: input.exit,
+            enabled: false,
+            key: input.key,
+        },
+    );
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"node": input.id}))
+}
+
+#[derive(Deserialize)]
+struct Change {
+    enabled: bool,
+}
+
+async fn set_node(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(change): Json<Change>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    let node = config
+        .nodes
+        .get_mut(&id)
+        .ok_or((StatusCode::NOT_FOUND, "no node".to_string()))?;
+    node.enabled = change.enabled;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"node": id, "enabled": change.enabled}))
+}
+
+#[derive(Deserialize)]
+struct UserInput {
+    name: String,
+    route: Option<String>,
+}
+
+async fn create_user(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Json(input): Json<UserInput>,
+) -> Api {
+    denied(&app, &headers)?;
+    valid_name(&input.name, "user name")?;
+    if let Some(route) = &input.route {
+        valid_name(route, "route")?;
+    }
+    let mut config = app.state.lock().await;
+    if config.users.contains_key(&input.name) {
+        return Err(fail("user exists"));
+    }
+    if let Some(route) = &input.route
+        && !config.nodes.get(route).is_some_and(|n| n.enabled && n.exit)
+    {
+        return Err(fail("route must be an enabled exit"));
+    }
+    let uuid = fs::read_to_string("/proc/sys/kernel/random/uuid")
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .trim()
+        .to_owned();
+    if !valid_uuid(&uuid) {
+        return Err(fail("uuid generation failed"));
+    }
+    config.users.insert(
+        input.name.clone(),
+        User {
+            name: input.name.clone(),
+            uuid,
+            route: input.route,
+            enabled: true,
+        },
+    );
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": input.name}))
+}
+
+async fn set_user(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(change): Json<Change>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    let user = config
+        .users
+        .get_mut(&name)
+        .ok_or((StatusCode::NOT_FOUND, "no user".to_string()))?;
+    user.enabled = change.enabled;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name, "enabled": change.enabled}))
+}
+
+/// A node authenticates with its bootstrap key. Entries receive the list of
+/// enabled exits to forward failed direct connects to; exits receive users and
+/// the entry settings needed to chain a user through an exit.
+async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Api {
+    let config = app.state.lock().await;
+    let node = config
+        .nodes
+        .get(&id)
+        .filter(|n| n.enabled)
+        .ok_or((StatusCode::NOT_FOUND, "no node".to_string()))?;
+    let expected = format!("Bearer {}", node.key);
+    if headers.get("authorization").and_then(|h| h.to_str().ok()) != Some(expected.as_str()) {
+        return Err((StatusCode::UNAUTHORIZED, "unauthorized".into()));
+    }
+    let exits: Vec<_> = config
+        .nodes
+        .values()
+        .filter(|n| n.exit && n.enabled && n.id != node.id)
+        .map(|n| serde_json::json!({"id": n.id, "address": n.address}))
+        .collect();
+    let users: Vec<_> = config
+        .users
+        .values()
+        .filter(|u| u.enabled)
+        .map(|u| {
+            let via = u
+                .route
+                .as_deref()
+                .filter(|r| config.nodes.get(*r).is_some_and(|n| n.enabled && n.exit));
+            serde_json::json!({"name": u.name, "uuid": u.uuid, "via": via})
+        })
+        .collect();
+    json(
+        serde_json::json!({"id": node.id, "address": node.address, "entry": node.entry, "exit": node.exit, "exits": exits, "users": users}),
+    )
+}
+
+async fn ui() -> axum::response::Response {
+    use axum::{body::Body, http::Response, response::IntoResponse};
+    Response::builder()
+        .header("content-type", "text/html; charset=utf-8")
+        .header("x-content-type-options", "nosniff")
+        .body(Body::from(include_str!("../ui/dist/index.html")))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+fn main() -> Result {
+    let data = PathBuf::from(env::var("VPN_DATA")?);
+    let admin = env::var("VPN_ADMIN_TOKEN")?;
+    if admin.len() < 32 {
+        return Err("VPN_ADMIN_TOKEN must be at least 32 characters".into());
+    }
+    if let Err(e) = fs::DirBuilder::new().mode(0o700).create(&data)
+        && e.kind() != std::io::ErrorKind::AlreadyExists
+    {
+        return Err(e.into());
+    }
+    let config = App::load(&data);
+    let app = App {
+        data: Arc::new(data),
+        admin: Arc::new(admin),
+        state: Arc::new(Mutex::new(config)),
+    };
+    let routes = Router::new()
+        .route("/healthz", get(health))
+        .route("/api/overview", get(overview))
+        .route("/api/node", post(create_node))
+        .route("/api/node/{id}", post(set_node))
+        .route("/api/node/{id}/config", get(node_config))
+        .route("/api/user", post(create_user))
+        .route("/api/user/{name}", post(set_user))
+        .fallback(get(ui))
+        .with_state(app);
+    let addr = env::var("VPN_BIND").unwrap_or_else(|_| "127.0.0.1:3000".into());
+    tokio::runtime::Runtime::new()?.block_on(async {
+        let listener = tokio::net::TcpListener::bind(addr).await?;
+        axum::serve(listener, routes)
+            .with_graceful_shutdown(async {
+                let _ = tokio::signal::ctrl_c().await;
+            })
+            .await
+    })?;
+    Ok(())
+}

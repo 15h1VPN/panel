@@ -1,0 +1,155 @@
+<script lang="ts">
+import { Button, Input, Switch, Tabs, Iris } from "crystallix-ui";
+
+type Node = { id: string; address: string; entry: boolean; exit: boolean; enabled: boolean };
+type User = { name: string; uuid: string; route: string | null; enabled: boolean };
+const columns = ["Нода", "Адрес", "Вход", "Выход", "Статус"];
+
+let token = $state("");
+let draft = $state("");
+let view = $state<"overview" | "nodes" | "users" | "node">("overview");
+let nodes = $state<Node[]>([]);
+let users = $state<User[]>([]);
+let error = $state("");
+let nodeId = $state("");
+let nodeForm = $state({ id: "lamgering-pl-1", address: "", entry: true, exit: false, key: "" });
+let userForm = $state({ name: "", route: "" });
+let editing = $state<User | null>(null);
+
+async function api(path: string, method = "GET", body?: unknown) {
+  const res = await fetch(path, {
+    method,
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function refresh() {
+  try {
+    const data = await api("/api/overview");
+    nodes = data.nodes;
+    users = data.users;
+    error = "";
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function createNode() {
+  try {
+    await api("/api/node", "POST", nodeForm);
+    await refresh();
+    nodeForm.key = "";
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function toggleNode(node: Node) {
+  await api(`/api/node/${node.id}`, "POST", { enabled: !node.enabled });
+  await refresh();
+}
+
+async function createUser() {
+  try {
+    await api("/api/user", "POST", userForm);
+    await refresh();
+    userForm.name = "";
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function toggleUser(user: User) {
+  await api(`/api/user/${user.name}`, "POST", { enabled: !user.enabled });
+  await refresh();
+}
+</script>
+
+<header>
+  <strong>15h1VPN</strong>
+  <span>IRIS / панель управления</span>
+  <Switch label="Глитчи" checked={false} />
+</header>
+
+{#if !token}
+  <main class="login">
+    <h1>Вход</h1>
+    <Input label="Административный токен" type="password" bind:value={draft} />
+    <Button onclick={() => { token = draft; refresh(); }}>Открыть панель</Button>
+  </main>
+{:else}
+  <Tabs
+    label="Разделы"
+    bind:value={view}
+    items={[
+      { id: "overview", title: "Обзор", content: overview },
+      { id: "nodes", title: "Ноды", content: nodesTab },
+      { id: "users", title: "Клиенты", content: usersTab },
+      { id: "node", title: "Конфиг ноды", content: nodeTab },
+    ]}
+  />
+{/if}
+
+{#snippet overview()}
+  <h2>Инфраструктура</h2>
+  {#each users as u}
+    <div class="cx-row"><b>{u.name}</b><code>{u.uuid}</code><span>{u.route ?? "прямой выход"}</span></div>
+  {:else}
+    <p>Клиентов пока нет.</p>
+  {/each}
+  {#each nodes as n}
+    <div class="cx-row">{n.id} · {n.address} {#if n.exit}(выход){/if}</div>
+  {:else}
+    <p>Нод пока нет.</p>
+  {/each}
+  {#if error}<p role="alert">{error}</p>{/if}
+{/snippet}
+
+{#snippet nodesTab()}
+  <Input label="ID ноды" bind:value={nodeForm.id} />
+  <Input label="Адрес" placeholder="IP или домен" bind:value={nodeForm.address} />
+  <Input label="Bootstrap-ключ" type="password" bind:value={nodeForm.key} />
+  <Switch label="Входная" bind:checked={nodeForm.entry} />
+  <Switch label="Выходная" bind:checked={nodeForm.exit} />
+  <Button onclick={createNode}>Добавить ноду</Button>
+  <table>
+    <thead><tr>{#each columns as c}<th>{c}</th>{/each}<th></th></tr></thead>
+    <tbody>
+      {#each nodes as n}
+        <tr>
+          <td>{n.id}</td><td>{n.address}</td>
+          <td>{n.entry ? "да" : "—"}</td><td>{n.exit ? "да" : "—"}</td>
+          <td>{n.enabled ? "Включена" : "Выключена"}</td>
+          <td><Button variant="outline" onclick={() => toggleNode(n)}>{n.enabled ? "Выключить" : "Включить"}</Button></td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/snippet}
+
+{#snippet usersTab()}
+  <Input label="Имя клиента" bind:value={userForm.name} />
+  <label>Маршрут через
+    <select bind:value={userForm.route}>
+      <option value="">Напрямую</option>
+      {#each nodes.filter((n) => n.exit) as n}<option value={n.id}>{n.id}</option>{/each}
+    </select>
+  </label>
+  <Button onclick={createUser}>Создать клиента</Button>
+  {#each users as u}
+    <div class="cx-row">
+      <b>{u.name}</b><code>{u.uuid}</code>
+      <span>{u.enabled ? "активен" : "отключён"}</span>
+      <span>{u.route ? `через ${u.route}` : "прямой"}</span>
+      <Button variant="outline" onclick={() => toggleUser(u)}>{u.enabled ? "Отключить" : "Включить"}</Button>
+    </div>
+  {/each}
+{/snippet}
+
+{#snippet nodeTab()}
+  <Input label="ID ноды для получения конфигурации" bind:value={nodeId} />
+  <Button onclick={() => (location.href = `/api/node/${nodeId}/config`)}>Запросить конфиг</Button>
+{/snippet}

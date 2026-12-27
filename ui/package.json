@@ -1,0 +1,1 @@
+{"name":"vpn-lite-ui","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"crystallix-ui":"file:/root/crystallix-ui","svelte":"^5.63.0","esbuild":"^0.28.2"},"devDependencies":{}}

@@ -1,0 +1,17 @@
+services:
+  panel:
+    build: .
+    restart: unless-stopped
+    environment:
+      VPN_ADMIN_TOKEN: ${VPN_ADMIN_TOKEN:?set a random token of at least 32 characters}
+      VPN_BIND: 0.0.0.0:3000
+    volumes:
+      - panel-data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.panel.rule=Host(`panel.15h1vpn.crssr.ru`)
+      - traefik.http.routers.panel.tls=true
+      - traefik.http.routers.panel.tls.certresolver=letsencrypt
+      - traefik.http.services.panel.loadbalancer.server.port=3000
+volumes:
+  panel-data:
