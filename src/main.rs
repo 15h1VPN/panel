@@ -28,6 +28,8 @@ struct Node {
     exit: bool,
     enabled: bool,
     key: String,
+    #[serde(default)]
+    reality_pub: Option<String>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -189,6 +191,7 @@ async fn create_node(
             exit: input.exit,
             enabled: false,
             key: input.key,
+            reality_pub: None,
         },
     );
     app.save(&config)
@@ -286,6 +289,44 @@ async fn set_user(
 /// A node authenticates with its bootstrap key. Entries receive the list of
 /// enabled exits to forward failed direct connects to; exits receive users and
 /// the entry settings needed to chain a user through an exit.
+#[derive(Deserialize)]
+struct RegisterInput {
+    public_key: String,
+}
+
+async fn register_node(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(input): Json<RegisterInput>,
+) -> Api {
+    let mut config = app.state.lock().await;
+    {
+        let node = config
+            .nodes
+            .get(&id)
+            .ok_or((StatusCode::NOT_FOUND, "no node".to_string()))?;
+        let expected = format!("Bearer {}", node.key);
+        if headers.get("authorization").and_then(|h| h.to_str().ok()) != Some(expected.as_str()) {
+            return Err((StatusCode::UNAUTHORIZED, "unauthorized".into()));
+        }
+    }
+    let key = input.public_key;
+    if !(42..=44).contains(&key.len())
+        || !key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err(fail("invalid public key"));
+    }
+    if let Some(node) = config.nodes.get_mut(&id) {
+        node.reality_pub = Some(key);
+    }
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"node": id}))
+}
+
 async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Api {
     let config = app.state.lock().await;
     let node = config
@@ -301,7 +342,7 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
         .nodes
         .values()
         .filter(|n| n.exit && n.enabled && n.id != node.id)
-        .map(|n| serde_json::json!({"id": n.id, "address": n.address}))
+        .map(|n| serde_json::json!({"id": n.id, "address": n.address, "public_key": n.reality_pub}))
         .collect();
     let users: Vec<_> = config
         .users
@@ -352,6 +393,7 @@ fn main() -> Result {
         .route("/api/node", post(create_node))
         .route("/api/node/{id}", post(set_node))
         .route("/api/node/{id}/config", get(node_config))
+        .route("/api/node/{id}/register", post(register_node))
         .route("/api/user", post(create_user))
         .route("/api/user/{name}", post(set_user))
         .fallback(get(ui))
