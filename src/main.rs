@@ -854,7 +854,7 @@ async fn subscription(
         );
         for (_, domain, pbk, label) in &entries {
             body.push_str(&format!(
-                "  - name: \"{label}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n      support-x25519mlkem768: true\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
+                "  - name: \"{label}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n      support-x25519mlkem768: true\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n      reuse-settings:\n        max-concurrency: \"16-32\"\n        c-max-reuse-times: \"0\"\n        h-max-request-times: \"600-900\"\n        h-max-reusable-secs: \"1800-3000\"\n",
                 user.uuid
             ));
         }
@@ -868,13 +868,14 @@ async fn subscription(
         let mut links = Vec::new();
         for (_, domain, pbk, label) in &entries {
             links.push(format!(
-                "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#{}",
+                "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto&extra={}#{}",
                 user.uuid,
                 domain,
                 pbk,
                 domain,
                 SHORT_ID,
                 XHTTP_PATH.replace('/', "%2F"),
+                pct("{\"xmux\":{\"maxConcurrency\":\"16-32\",\"cMaxReuseTimes\":\"0\",\"hMaxRequestTimes\":\"600-900\",\"hMaxReusableSecs\":\"1800-3000\"}}"),
                 pct(label)
             ));
         }
