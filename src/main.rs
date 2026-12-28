@@ -1,6 +1,6 @@
 use axum::{
     Json, Router,
-    extract::{Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
     http::{HeaderMap, StatusCode},
     routing::{get, post},
 };
@@ -1503,7 +1503,10 @@ fn main() -> Result {
         .route("/api/tunnel/{id}/delete", post(delete_tunnel))
         .route("/api/selfsteal", get(get_selfsteal).post(set_selfsteal))
         .route("/api/ssh-key", get(ssh_key))
-        .route("/api/agent-binary", post(upload_agent_binary))
+        .route(
+            "/api/agent-binary",
+            post(upload_agent_binary).layer(DefaultBodyLimit::max(30 * 1024 * 1024)),
+        )
         .route("/api/node/{id}/install.sh", get(install_script_handler))
         .route("/api/node/{id}/agent", get(agent_binary))
         .route("/api/node/{id}/ssh/install", post(ssh_install))
