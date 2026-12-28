@@ -12217,10 +12217,10 @@ var root_24 = from_html(`<div class="cx-row"> <!></div>`);
 var root_32 = from_html(`<p>\u041D\u043E\u0434 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.</p>`);
 var root_42 = from_html(`<p role="alert"> </p>`);
 var root_5 = from_html(`<h2>\u0418\u043D\u0444\u0440\u0430\u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0430</h2> <!> <!> <!>`, 1);
-var root_6 = from_html(`<th> </th>`);
-var root_7 = from_html(`<tr><td> </td><td> </td><td> </td><td> </td><td> </td><td><!></td></tr>`);
-var root_8 = from_html(`<!> <!> <!> <!> <!> <!> <table><thead><tr><!><th></th></tr></thead><tbody></tbody></table>`, 1);
-var root_9 = from_html(`<option> </option>`);
+var root_6 = from_html(`<option> </option>`);
+var root_7 = from_html(`<th> </th>`);
+var root_8 = from_html(`<tr><td> </td><td> </td><td> </td><td> </td><td> </td><td><!></td><td><select><option>\u2014</option><!></select></td></tr>`);
+var root_9 = from_html(`<!> <!> <!> <label>\u0421\u0442\u0440\u0430\u043D\u0430 <select><option>\u2014</option><!></select></label> <!> <!> <!> <table><thead><tr><!><th></th></tr></thead><tbody></tbody></table>`, 1);
 var root_10 = from_html(`<label> <select><option>\u043D\u0435\u0442 \u0432 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0435</option><!></select></label>`);
 var root_11 = from_html(`<div class="cx-row"><b> </b><code> </code> <span> </span> <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select> <!> <!> <!></div>`);
 var root_124 = from_html(`<!> <label>\u041C\u0430\u0440\u0448\u0440\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select></label> <!> <!>`, 1);
@@ -12304,7 +12304,7 @@ function App($$anchor, $$props) {
     append($$anchor2, fragment);
   };
   const nodesTab = ($$anchor2) => {
-    var fragment_1 = root_8();
+    var fragment_1 = root_9();
     var node_5 = first_child(fragment_1);
     Input(node_5, {
       label: "ID \u043D\u043E\u0434\u044B",
@@ -12337,114 +12337,18 @@ function App($$anchor, $$props) {
         nodeForm.key = $$value;
       }
     });
-    var node_8 = sibling(node_7, 2);
-    Switch_1(node_8, {
-      label: "\u0412\u0445\u043E\u0434\u043D\u0430\u044F",
-      get checked() {
-        return nodeForm.entry;
-      },
-      set checked($$value) {
-        nodeForm.entry = $$value;
-      }
-    });
-    var node_9 = sibling(node_8, 2);
-    Switch_1(node_9, {
-      label: "\u0412\u044B\u0445\u043E\u0434\u043D\u0430\u044F",
-      get checked() {
-        return nodeForm.exit;
-      },
-      set checked($$value) {
-        nodeForm.exit = $$value;
-      }
-    });
-    var node_10 = sibling(node_9, 2);
-    Button(node_10, {
-      onclick: createNode,
-      children: ($$anchor3, $$slotProps) => {
-        next();
-        var text_6 = text("\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u0434\u0443");
-        append($$anchor3, text_6);
-      },
-      $$slots: { default: true }
-    });
-    var table = sibling(node_10, 2);
-    var thead = child(table);
-    var tr = child(thead);
-    var node_11 = child(tr);
-    each(node_11, 17, () => columns, index, ($$anchor3, c) => {
-      var th = root_6();
-      var text_7 = only_child(th, true);
-      template_effect(() => set_text(text_7, get(c)));
-      append($$anchor3, th);
-    });
-    next();
-    reset(tr);
-    reset(thead);
-    var tbody = sibling(thead);
-    each(tbody, 21, () => get(nodes), index, ($$anchor3, n2) => {
-      var tr_1 = root_7();
-      var td = child(tr_1);
-      var text_8 = only_child(td, true);
-      var td_1 = sibling(td);
-      var text_9 = only_child(td_1, true);
-      var td_2 = sibling(td_1);
-      var text_10 = only_child(td_2, true);
-      var td_3 = sibling(td_2);
-      var text_11 = only_child(td_3, true);
-      var td_4 = sibling(td_3);
-      var text_12 = only_child(td_4, true);
-      var td_5 = sibling(td_4);
-      var node_12 = child(td_5);
-      Button(node_12, {
-        variant: "outline",
-        onclick: () => toggleNode(get(n2)),
-        children: ($$anchor4, $$slotProps) => {
-          next();
-          var text_13 = text();
-          template_effect(() => set_text(text_13, get(n2).enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
-          append($$anchor4, text_13);
-        },
-        $$slots: { default: true }
-      });
-      reset(td_5);
-      reset(tr_1);
-      template_effect(() => {
-        set_text(text_8, get(n2).id);
-        set_text(text_9, get(n2).address);
-        set_text(text_10, get(n2).entry ? "\u0434\u0430" : "\u2014");
-        set_text(text_11, get(n2).exit ? "\u0434\u0430" : "\u2014");
-        set_text(text_12, get(n2).enabled ? "\u0412\u043A\u043B\u044E\u0447\u0435\u043D\u0430" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
-      });
-      append($$anchor3, tr_1);
-    });
-    reset(tbody);
-    reset(table);
-    append($$anchor2, fragment_1);
-  };
-  const usersTab = ($$anchor2) => {
-    var fragment_3 = root_124();
-    var node_13 = first_child(fragment_3);
-    Input(node_13, {
-      label: "\u0418\u043C\u044F \u043A\u043B\u0438\u0435\u043D\u0442\u0430",
-      get value() {
-        return userForm.name;
-      },
-      set value($$value) {
-        userForm.name = $$value;
-      }
-    });
-    var label2 = sibling(node_13, 2);
+    var label2 = sibling(node_7, 2);
     var select = sibling(child(label2));
     var option = child(select);
     option.value = option.__value = "";
-    var node_14 = sibling(option);
-    each(node_14, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor3, n2) => {
-      var option_1 = root_9();
-      var text_14 = only_child(option_1, true);
+    var node_8 = sibling(option);
+    each(node_8, 17, () => countries, index, ($$anchor3, c) => {
+      var option_1 = root_6();
+      var text_6 = only_child(option_1, true);
       var option_1_value = {};
       template_effect(() => {
-        set_text(text_14, get(n2).id);
-        if (option_1_value !== (option_1_value = get(n2).id)) {
+        set_text(text_6, get(c));
+        if (option_1_value !== (option_1_value = get(c))) {
           option_1.value = (option_1.__value = option_1_value) ?? "";
         }
       });
@@ -12453,36 +12357,88 @@ function App($$anchor, $$props) {
     reset(select);
     init_select(select);
     reset(label2);
-    var node_15 = sibling(label2, 2);
-    Button(node_15, {
-      onclick: createUser,
+    var node_9 = sibling(label2, 2);
+    Switch_1(node_9, {
+      label: "\u0412\u0445\u043E\u0434\u043D\u0430\u044F",
+      get checked() {
+        return nodeForm.entry;
+      },
+      set checked($$value) {
+        nodeForm.entry = $$value;
+      }
+    });
+    var node_10 = sibling(node_9, 2);
+    Switch_1(node_10, {
+      label: "\u0412\u044B\u0445\u043E\u0434\u043D\u0430\u044F",
+      get checked() {
+        return nodeForm.exit;
+      },
+      set checked($$value) {
+        nodeForm.exit = $$value;
+      }
+    });
+    var node_11 = sibling(node_10, 2);
+    Button(node_11, {
+      onclick: createNode,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_15 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430");
-        append($$anchor3, text_15);
+        var text_7 = text("\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u0434\u0443");
+        append($$anchor3, text_7);
       },
       $$slots: { default: true }
     });
-    var node_16 = sibling(node_15, 2);
-    each(node_16, 17, () => get(users), index, ($$anchor3, u) => {
-      var div_2 = root_11();
-      var b_1 = child(div_2);
-      var text_16 = only_child(b_1, true);
-      var code_1 = sibling(b_1);
-      var text_17 = only_child(code_1, true);
-      var span_1 = sibling(code_1, 2);
-      var text_18 = only_child(span_1, true);
-      var select_1 = sibling(span_1, 2);
+    var table = sibling(node_11, 2);
+    var thead = child(table);
+    var tr = child(thead);
+    var node_12 = child(tr);
+    each(node_12, 17, () => columns, index, ($$anchor3, c) => {
+      var th = root_7();
+      var text_8 = only_child(th, true);
+      template_effect(() => set_text(text_8, get(c)));
+      append($$anchor3, th);
+    });
+    next();
+    reset(tr);
+    reset(thead);
+    var tbody = sibling(thead);
+    each(tbody, 21, () => get(nodes), index, ($$anchor3, n2) => {
+      var tr_1 = root_8();
+      var td = child(tr_1);
+      var text_9 = only_child(td, true);
+      var td_1 = sibling(td);
+      var text_10 = only_child(td_1, true);
+      var td_2 = sibling(td_1);
+      var text_11 = only_child(td_2, true);
+      var td_3 = sibling(td_2);
+      var text_12 = only_child(td_3, true);
+      var td_4 = sibling(td_3);
+      var text_13 = only_child(td_4, true);
+      var td_5 = sibling(td_4);
+      var node_13 = child(td_5);
+      Button(node_13, {
+        variant: "outline",
+        onclick: () => toggleNode(get(n2)),
+        children: ($$anchor4, $$slotProps) => {
+          next();
+          var text_14 = text();
+          template_effect(() => set_text(text_14, get(n2).enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
+          append($$anchor4, text_14);
+        },
+        $$slots: { default: true }
+      });
+      reset(td_5);
+      var td_6 = sibling(td_5);
+      var select_1 = child(td_6);
       var option_2 = child(select_1);
       option_2.value = option_2.__value = "";
-      var node_17 = sibling(option_2);
-      each(node_17, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor4, n2) => {
-        var option_3 = root_9();
-        var text_19 = only_child(option_3, true);
+      var node_14 = sibling(option_2);
+      each(node_14, 17, () => countries, index, ($$anchor4, c) => {
+        var option_3 = root_6();
+        var text_15 = only_child(option_3, true);
         var option_3_value = {};
         template_effect(() => {
-          set_text(text_19, get(n2).id);
-          if (option_3_value !== (option_3_value = get(n2).id)) {
+          set_text(text_15, get(c));
+          if (option_3_value !== (option_3_value = get(c))) {
             option_3.value = (option_3.__value = option_3_value) ?? "";
           }
         });
@@ -12491,84 +12447,175 @@ function App($$anchor, $$props) {
       reset(select_1);
       var select_1_value;
       init_select(select_1);
-      var node_18 = sibling(select_1, 2);
-      each(node_18, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
-        var label_1 = root_10();
-        var text_20 = child(label_1);
-        var select_2 = sibling(text_20);
-        var option_4 = child(select_2);
-        option_4.value = option_4.__value = "";
-        var node_19 = sibling(option_4);
-        each(node_19, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
-          var option_5 = root_9();
-          var text_21 = only_child(option_5, true);
-          var option_5_value = {};
-          template_effect(() => {
-            set_text(text_21, get(exit).id);
-            if (option_5_value !== (option_5_value = get(exit).id)) {
-              option_5.value = (option_5.__value = option_5_value) ?? "";
-            }
-          });
-          append($$anchor5, option_5);
-        });
-        reset(select_2);
-        var select_2_value;
-        init_select(select_2);
-        reset(label_1);
+      reset(td_6);
+      reset(tr_1);
+      template_effect(() => {
+        set_text(text_9, get(n2).id);
+        set_text(text_10, get(n2).address);
+        set_text(text_11, get(n2).entry ? "\u0434\u0430" : "\u2014");
+        set_text(text_12, get(n2).exit ? "\u0434\u0430" : "\u2014");
+        set_text(text_13, get(n2).enabled ? "\u0412\u043A\u043B\u044E\u0447\u0435\u043D\u0430" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
+        set_attribute2(select_1, "aria-label", `\u0421\u0442\u0440\u0430\u043D\u0430 ${get(n2).id}`);
+        if (select_1_value !== (select_1_value = get(n2).country ?? "")) {
+          select_1.value = (select_1.__value = select_1_value) ?? "", select_option(select_1, select_1_value);
+        }
+      });
+      delegated("change", select_1, (e) => setCountry(get(n2), e.currentTarget.value));
+      append($$anchor3, tr_1);
+    });
+    reset(tbody);
+    reset(table);
+    bind_select_value(select, () => nodeForm.country, ($$value) => nodeForm.country = $$value);
+    append($$anchor2, fragment_1);
+  };
+  const usersTab = ($$anchor2) => {
+    var fragment_3 = root_124();
+    var node_15 = first_child(fragment_3);
+    Input(node_15, {
+      label: "\u0418\u043C\u044F \u043A\u043B\u0438\u0435\u043D\u0442\u0430",
+      get value() {
+        return userForm.name;
+      },
+      set value($$value) {
+        userForm.name = $$value;
+      }
+    });
+    var label_1 = sibling(node_15, 2);
+    var select_2 = sibling(child(label_1));
+    var option_4 = child(select_2);
+    option_4.value = option_4.__value = "";
+    var node_16 = sibling(option_4);
+    each(node_16, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor3, n2) => {
+      var option_5 = root_6();
+      var text_16 = only_child(option_5, true);
+      var option_5_value = {};
+      template_effect(() => {
+        set_text(text_16, get(n2).id);
+        if (option_5_value !== (option_5_value = get(n2).id)) {
+          option_5.value = (option_5.__value = option_5_value) ?? "";
+        }
+      });
+      append($$anchor3, option_5);
+    });
+    reset(select_2);
+    init_select(select_2);
+    reset(label_1);
+    var node_17 = sibling(label_1, 2);
+    Button(node_17, {
+      onclick: createUser,
+      children: ($$anchor3, $$slotProps) => {
+        next();
+        var text_17 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430");
+        append($$anchor3, text_17);
+      },
+      $$slots: { default: true }
+    });
+    var node_18 = sibling(node_17, 2);
+    each(node_18, 17, () => get(users), index, ($$anchor3, u) => {
+      var div_2 = root_11();
+      var b_1 = child(div_2);
+      var text_18 = only_child(b_1, true);
+      var code_1 = sibling(b_1);
+      var text_19 = only_child(code_1, true);
+      var span_1 = sibling(code_1, 2);
+      var text_20 = only_child(span_1, true);
+      var select_3 = sibling(span_1, 2);
+      var option_6 = child(select_3);
+      option_6.value = option_6.__value = "";
+      var node_19 = sibling(option_6);
+      each(node_19, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor4, n2) => {
+        var option_7 = root_6();
+        var text_21 = only_child(option_7, true);
+        var option_7_value = {};
         template_effect(() => {
-          set_text(text_20, `${get(entry).id ?? ""} \u2192 `);
-          set_attribute2(select_2, "aria-label", `${get(entry).id} ${get(u).name}`);
-          if (select_2_value !== (select_2_value = get(u).routes?.[get(entry).id] ?? "")) {
-            select_2.value = (select_2.__value = select_2_value) ?? "", select_option(select_2, select_2_value);
+          set_text(text_21, get(n2).id);
+          if (option_7_value !== (option_7_value = get(n2).id)) {
+            option_7.value = (option_7.__value = option_7_value) ?? "";
           }
         });
-        delegated("change", select_2, (e) => setRoutes(get(u), get(entry).id, e.currentTarget.value));
-        append($$anchor4, label_1);
+        append($$anchor4, option_7);
       });
-      var node_20 = sibling(node_18, 2);
-      Button(node_20, {
+      reset(select_3);
+      var select_3_value;
+      init_select(select_3);
+      var node_20 = sibling(select_3, 2);
+      each(node_20, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
+        var label_2 = root_10();
+        var text_22 = child(label_2);
+        var select_4 = sibling(text_22);
+        var option_8 = child(select_4);
+        option_8.value = option_8.__value = "";
+        var node_21 = sibling(option_8);
+        each(node_21, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
+          var option_9 = root_6();
+          var text_23 = only_child(option_9, true);
+          var option_9_value = {};
+          template_effect(() => {
+            set_text(text_23, get(exit).id);
+            if (option_9_value !== (option_9_value = get(exit).id)) {
+              option_9.value = (option_9.__value = option_9_value) ?? "";
+            }
+          });
+          append($$anchor5, option_9);
+        });
+        reset(select_4);
+        var select_4_value;
+        init_select(select_4);
+        reset(label_2);
+        template_effect(() => {
+          set_text(text_22, `${get(entry).id ?? ""} \u2192 `);
+          set_attribute2(select_4, "aria-label", `${get(entry).id} ${get(u).name}`);
+          if (select_4_value !== (select_4_value = get(u).routes?.[get(entry).id] ?? "")) {
+            select_4.value = (select_4.__value = select_4_value) ?? "", select_option(select_4, select_4_value);
+          }
+        });
+        delegated("change", select_4, (e) => setRoutes(get(u), get(entry).id, e.currentTarget.value));
+        append($$anchor4, label_2);
+      });
+      var node_22 = sibling(node_20, 2);
+      Button(node_22, {
         variant: "outline",
         onclick: () => copySub(get(u)),
         children: ($$anchor4, $$slotProps) => {
           next();
-          var text_22 = text();
-          template_effect(() => set_text(text_22, get(copiedFor) === get(u).name ? "\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430" : "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443"));
-          append($$anchor4, text_22);
+          var text_24 = text();
+          template_effect(() => set_text(text_24, get(copiedFor) === get(u).name ? "\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430" : "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443"));
+          append($$anchor4, text_24);
         },
         $$slots: { default: true }
       });
-      var node_21 = sibling(node_20, 2);
-      Button(node_21, {
+      var node_23 = sibling(node_22, 2);
+      Button(node_23, {
         variant: "outline",
         onclick: () => toggleUser(get(u)),
         children: ($$anchor4, $$slotProps) => {
           next();
-          var text_23 = text();
-          template_effect(() => set_text(text_23, get(u).enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
-          append($$anchor4, text_23);
+          var text_25 = text();
+          template_effect(() => set_text(text_25, get(u).enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
+          append($$anchor4, text_25);
         },
         $$slots: { default: true }
       });
       reset(div_2);
       template_effect(() => {
-        set_text(text_16, get(u).name);
-        set_text(text_17, get(u).uuid);
-        set_text(text_18, get(u).enabled ? "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" : "\u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D");
-        set_attribute2(select_1, "aria-label", `\u041C\u0430\u0440\u0448\u0440\u0443\u0442 ${get(u).name}`);
-        if (select_1_value !== (select_1_value = get(u).route ?? "")) {
-          select_1.value = (select_1.__value = select_1_value) ?? "", select_option(select_1, select_1_value);
+        set_text(text_18, get(u).name);
+        set_text(text_19, get(u).uuid);
+        set_text(text_20, get(u).enabled ? "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" : "\u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D");
+        set_attribute2(select_3, "aria-label", `\u041C\u0430\u0440\u0448\u0440\u0443\u0442 ${get(u).name}`);
+        if (select_3_value !== (select_3_value = get(u).route ?? "")) {
+          select_3.value = (select_3.__value = select_3_value) ?? "", select_option(select_3, select_3_value);
         }
       });
-      delegated("change", select_1, (e) => setRoute(get(u), e.currentTarget.value));
+      delegated("change", select_3, (e) => setRoute(get(u), e.currentTarget.value));
       append($$anchor3, div_2);
     });
-    bind_select_value(select, () => userForm.route, ($$value) => userForm.route = $$value);
+    bind_select_value(select_2, () => userForm.route, ($$value) => userForm.route = $$value);
     append($$anchor2, fragment_3);
   };
   const nodeTab = ($$anchor2) => {
     var fragment_6 = root_132();
-    var node_22 = first_child(fragment_6);
-    Input(node_22, {
+    var node_24 = first_child(fragment_6);
+    Input(node_24, {
       label: "ID \u043D\u043E\u0434\u044B \u0434\u043B\u044F \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438",
       get value() {
         return get(nodeId);
@@ -12577,18 +12624,50 @@ function App($$anchor, $$props) {
         set(nodeId, $$value, true);
       }
     });
-    var node_23 = sibling(node_22, 2);
-    Button(node_23, {
+    var node_25 = sibling(node_24, 2);
+    Button(node_25, {
       onclick: () => location.href = `/api/node/${get(nodeId)}/config`,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_24 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
-        append($$anchor3, text_24);
+        var text_26 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
+        append($$anchor3, text_26);
       },
       $$slots: { default: true }
     });
     append($$anchor2, fragment_6);
   };
+  const countries = [
+    "ru",
+    "pl",
+    "nl",
+    "de",
+    "fi",
+    "fr",
+    "gb",
+    "us",
+    "tr",
+    "kz",
+    "se",
+    "ch",
+    "ee",
+    "lv",
+    "lt",
+    "at",
+    "cz",
+    "no",
+    "dk",
+    "it",
+    "es",
+    "jp",
+    "sg",
+    "ca",
+    "hk",
+    "rs",
+    "ge",
+    "am",
+    "ae",
+    "md"
+  ];
   const columns = ["\u041D\u043E\u0434\u0430", "\u0410\u0434\u0440\u0435\u0441", "\u0412\u0445\u043E\u0434", "\u0412\u044B\u0445\u043E\u0434", "\u0421\u0442\u0430\u0442\u0443\u0441"];
   let token = state("");
   let draft = state("");
@@ -12602,7 +12681,8 @@ function App($$anchor, $$props) {
     address: "",
     entry: true,
     exit: false,
-    key: ""
+    key: "",
+    country: "pl"
   });
   let userForm = proxy({ name: "", route: "" });
   let editing = null;
@@ -12640,6 +12720,14 @@ function App($$anchor, $$props) {
   async function toggleNode(node) {
     await api(`/api/node/${node.id}`, "POST", { enabled: !node.enabled });
     await refresh();
+  }
+  async function setCountry(node, country) {
+    try {
+      await api(`/api/node/${node.id}/country`, "POST", { country: country || null });
+      await refresh();
+    } catch (e) {
+      set(error, String(e), true);
+    }
   }
   async function createUser() {
     try {
@@ -12689,15 +12777,15 @@ function App($$anchor, $$props) {
   }
   var fragment_7 = root_152();
   var header = first_child(fragment_7);
-  var node_24 = sibling(child(header), 4);
-  Switch_1(node_24, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
+  var node_26 = sibling(child(header), 4);
+  Switch_1(node_26, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
   reset(header);
-  var node_25 = sibling(header, 2);
+  var node_27 = sibling(header, 2);
   {
     var consequent_2 = ($$anchor2) => {
       var main = root_142();
-      var node_26 = sibling(child(main), 2);
-      Input(node_26, {
+      var node_28 = sibling(child(main), 2);
+      Input(node_28, {
         label: "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u044B\u0439 \u0442\u043E\u043A\u0435\u043D",
         type: "password",
         get value() {
@@ -12707,16 +12795,16 @@ function App($$anchor, $$props) {
           set(draft, $$value, true);
         }
       });
-      var node_27 = sibling(node_26, 2);
-      Button(node_27, {
+      var node_29 = sibling(node_28, 2);
+      Button(node_29, {
         onclick: () => {
           set(token, get(draft), true);
           refresh();
         },
         children: ($$anchor3, $$slotProps) => {
           next();
-          var text_25 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
-          append($$anchor3, text_25);
+          var text_27 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
+          append($$anchor3, text_27);
         },
         $$slots: { default: true }
       });
@@ -12745,7 +12833,7 @@ function App($$anchor, $$props) {
         });
       }
     };
-    if_block(node_25, ($$render) => {
+    if_block(node_27, ($$render) => {
       if (!get(token)) $$render(consequent_2);
       else $$render(alternate, -1);
     });

@@ -33,6 +33,101 @@ struct Node {
     key: String,
     #[serde(default)]
     reality_pub: Option<String>,
+    /// Country code (ISO 3166-1 alpha-2, lowercase): flag and name in subscription labels.
+    #[serde(default)]
+    country: Option<String>,
+}
+
+const COUNTRY_NAMES: &[(&str, &str)] = &[
+    ("ru", "Россия"),
+    ("pl", "Польша"),
+    ("nl", "Нидерланды"),
+    ("de", "Германия"),
+    ("fi", "Финляндия"),
+    ("fr", "Франция"),
+    ("gb", "Великобритания"),
+    ("us", "США"),
+    ("tr", "Турция"),
+    ("kz", "Казахстан"),
+    ("se", "Швеция"),
+    ("ch", "Швейцария"),
+    ("ee", "Эстония"),
+    ("lv", "Латвия"),
+    ("lt", "Литва"),
+    ("at", "Австрия"),
+    ("cz", "Чехия"),
+    ("no", "Норвегия"),
+    ("dk", "Дания"),
+    ("it", "Италия"),
+    ("es", "Испания"),
+    ("jp", "Япония"),
+    ("sg", "Сингапур"),
+    ("ca", "Канада"),
+    ("hk", "Гонконг"),
+    ("rs", "Сербия"),
+    ("ge", "Грузия"),
+    ("am", "Армения"),
+    ("ae", "ОАЭ"),
+    ("md", "Молдова"),
+];
+
+fn country_code(raw: &str) -> Option<String> {
+    let code = raw.trim().to_ascii_lowercase();
+    (code.len() == 2 && code.bytes().all(|b| b.is_ascii_lowercase())).then_some(code)
+}
+
+/// Regional indicator flag from a two-letter country code.
+fn flag_for(code: &str) -> String {
+    code.chars()
+        .filter_map(|c| u32::from(c).checked_sub(u32::from('a')))
+        .filter(|i| *i < 26)
+        .filter_map(|i| char::from_u32(0x1F1E6 + i))
+        .collect()
+}
+
+fn country_title(code: &str) -> String {
+    COUNTRY_NAMES
+        .iter()
+        .find(|(c, _)| *c == code)
+        .map(|(_, name)| (*name).to_owned())
+        .unwrap_or_else(|| code.to_ascii_uppercase())
+}
+
+fn titled(id: &str) -> String {
+    let mut chars = id.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+/// Subscription label: "🇳🇱 Нидерланды [ 1 ] | Tetta -> Delta".
+fn chain_label(entry: &Node, exit: Option<&str>, index: Option<usize>) -> String {
+    let mut chain = titled(&entry.id);
+    if let Some(exit_id) = exit {
+        chain = format!("{chain} -> {}", titled(exit_id));
+    }
+    match (&entry.country, index) {
+        (Some(code), Some(i)) => format!(
+            "{} {} [ {i} ] | {chain}",
+            flag_for(code),
+            country_title(code)
+        ),
+        _ => chain,
+    }
+}
+
+/// Percent-encode a value for the `#fragment` of a vless:// link.
+fn pct(value: &str) -> String {
+    let mut out = String::new();
+    for b in value.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -190,6 +285,8 @@ struct NodeInput {
     entry: bool,
     exit: bool,
     key: String,
+    #[serde(default)]
+    country: Option<String>,
 }
 
 async fn create_node(
@@ -214,6 +311,12 @@ async fn create_node(
     if !input.entry && !input.exit {
         return Err(fail("node must be entry or exit"));
     }
+    if let Some(country) = &input.country
+        && !country.trim().is_empty()
+        && country_code(country).is_none()
+    {
+        return Err(fail("country must be a two-letter code"));
+    }
     let mut config = app.state.lock().await;
     if config.nodes.contains_key(&input.id) {
         return Err(fail("node exists"));
@@ -228,6 +331,7 @@ async fn create_node(
             enabled: false,
             key: input.key,
             reality_pub: None,
+            country: input.country.as_deref().and_then(country_code),
         },
     );
     app.save(&config)
@@ -256,6 +360,35 @@ async fn set_node(
     app.save(&config)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     json(serde_json::json!({"node": id, "enabled": change.enabled}))
+}
+
+#[derive(Deserialize)]
+struct CountryChange {
+    country: Option<String>,
+}
+
+async fn set_node_country(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(change): Json<CountryChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    let country = match change.country.as_deref() {
+        Some(raw) if !raw.trim().is_empty() => {
+            Some(country_code(raw).ok_or_else(|| fail("country must be a two-letter code"))?)
+        }
+        _ => None,
+    };
+    let mut config = app.state.lock().await;
+    let node = config
+        .nodes
+        .get_mut(&id)
+        .ok_or((StatusCode::NOT_FOUND, "no node".to_string()))?;
+    node.country = country.clone();
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"node": id, "country": country}))
 }
 
 #[derive(Deserialize)]
@@ -498,7 +631,7 @@ async fn subscription(
     let Some(user) = config.users.values().find(|u| u.enabled && u.uuid == id) else {
         return (StatusCode::NOT_FOUND, "not found").into_response();
     };
-    let mut entries: Vec<(String, String, String)> = Vec::new();
+    let mut raw: Vec<(&Node, String, String)> = Vec::new();
     for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
         // A mapped subscription publishes only its entries; a route-based one keeps every entry.
         if !user.routes.is_empty() && config.user_via(user, &node.id).is_none() {
@@ -506,9 +639,28 @@ async fn subscription(
         }
         if let Some(pbk) = &node.reality_pub {
             let domain = format!("{}.15h1.ru", node.id);
-            entries.push((node.id.clone(), domain, pbk.clone()));
+            raw.push((node, domain, pbk.clone()));
         }
     }
+    let entries: Vec<(&Node, String, String, String)> = {
+        let mut counts: HashMap<&str, usize> = HashMap::new();
+        let mut out = Vec::new();
+        for (node, domain, pbk) in raw {
+            let exit = config.user_via(user, &node.id);
+            let index = node.country.as_deref().map(|code| {
+                let n = counts.entry(code).or_insert(0);
+                *n += 1;
+                *n
+            });
+            out.push((
+                node,
+                domain,
+                pbk,
+                chain_label(node, exit.as_deref(), index),
+            ));
+        }
+        out
+    };
     if entries.is_empty() {
         return (StatusCode::NOT_FOUND, "no entry nodes").into_response();
     }
@@ -528,30 +680,30 @@ async fn subscription(
         body.push_str(
             "mixed-port: 7890\nallow-lan: false\nmode: rule\nlog-level: info\nproxies:\n",
         );
-        for (node_id, domain, pbk) in &entries {
+        for (_, domain, pbk, label) in &entries {
             body.push_str(&format!(
-                "  - name: \"15h1VPN-{node_id}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n      support-x25519mlkem768: true\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
+                "  - name: \"{label}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n      support-x25519mlkem768: true\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
                 user.uuid
             ));
         }
         body.push_str("proxy-groups:\n  - name: \"15h1VPN\"\n    type: select\n    proxies:\n");
-        for (node_id, _, _) in &entries {
-            body.push_str(&format!("      - \"15h1VPN-{node_id}\"\n"));
+        for (_, _, _, label) in &entries {
+            body.push_str(&format!("      - \"{label}\"\n"));
         }
         body.push_str("rules:\n  - MATCH,15h1VPN\n");
         "text/yaml; charset=utf-8"
     } else {
         let mut links = Vec::new();
-        for (node_id, domain, pbk) in &entries {
+        for (_, domain, pbk, label) in &entries {
             links.push(format!(
-                "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#15h1VPN-{}",
+                "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#{}",
                 user.uuid,
                 domain,
                 pbk,
                 domain,
                 SHORT_ID,
                 XHTTP_PATH.replace('/', "%2F"),
-                node_id
+                pct(label)
             ));
         }
         body = base64::engine::general_purpose::STANDARD.encode(links.join("\n"));
@@ -601,6 +753,7 @@ fn main() -> Result {
         .route("/api/overview", get(overview))
         .route("/api/node", post(create_node))
         .route("/api/node/{id}", post(set_node))
+        .route("/api/node/{id}/country", post(set_node_country))
         .route("/api/node/{id}/config", get(node_config))
         .route("/api/node/{id}/register", post(register_node))
         .route("/api/user", post(create_user))

@@ -1,7 +1,8 @@
 <script lang="ts">
 import { Button, Input, Switch, Tabs, Iris } from "crystallix-ui";
 
-type Node = { id: string; address: string; entry: boolean; exit: boolean; enabled: boolean };
+type Node = { id: string; address: string; entry: boolean; exit: boolean; enabled: boolean; country: string | null };
+const countries = ["ru", "pl", "nl", "de", "fi", "fr", "gb", "us", "tr", "kz", "se", "ch", "ee", "lv", "lt", "at", "cz", "no", "dk", "it", "es", "jp", "sg", "ca", "hk", "rs", "ge", "am", "ae", "md"];
 type User = { name: string; uuid: string; route: string | null; routes: Record<string, string>; enabled: boolean };
 const columns = ["Нода", "Адрес", "Вход", "Выход", "Статус"];
 
@@ -12,7 +13,7 @@ let nodes = $state<Node[]>([]);
 let users = $state<User[]>([]);
 let error = $state("");
 let nodeId = $state("");
-let nodeForm = $state({ id: "lamgering-pl-1", address: "", entry: true, exit: false, key: "" });
+let nodeForm = $state({ id: "lamgering-pl-1", address: "", entry: true, exit: false, key: "", country: "pl" });
 let userForm = $state({ name: "", route: "" });
 let editing = $state<User | null>(null);
 
@@ -50,6 +51,15 @@ async function createNode() {
 async function toggleNode(node: Node) {
   await api(`/api/node/${node.id}`, "POST", { enabled: !node.enabled });
   await refresh();
+}
+
+async function setCountry(node: Node, country: string) {
+  try {
+    await api(`/api/node/${node.id}/country`, "POST", { country: country || null });
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
 }
 
 async function createUser() {
@@ -149,6 +159,12 @@ async function copySub(user: User) {
   <Input label="ID ноды" bind:value={nodeForm.id} />
   <Input label="Адрес" placeholder="IP или домен" bind:value={nodeForm.address} />
   <Input label="Bootstrap-ключ" type="password" bind:value={nodeForm.key} />
+  <label>Страна
+    <select bind:value={nodeForm.country}>
+      <option value="">—</option>
+      {#each countries as c}<option value={c}>{c}</option>{/each}
+    </select>
+  </label>
   <Switch label="Входная" bind:checked={nodeForm.entry} />
   <Switch label="Выходная" bind:checked={nodeForm.exit} />
   <Button onclick={createNode}>Добавить ноду</Button>
@@ -161,6 +177,12 @@ async function copySub(user: User) {
           <td>{n.entry ? "да" : "—"}</td><td>{n.exit ? "да" : "—"}</td>
           <td>{n.enabled ? "Включена" : "Выключена"}</td>
           <td><Button variant="outline" onclick={() => toggleNode(n)}>{n.enabled ? "Выключить" : "Включить"}</Button></td>
+          <td>
+            <select aria-label={`Страна ${n.id}`} value={n.country ?? ""} onchange={(e) => setCountry(n, e.currentTarget.value)}>
+              <option value="">—</option>
+              {#each countries as c}<option value={c}>{c}</option>{/each}
+            </select>
+          </td>
         </tr>
       {/each}
     </tbody>
