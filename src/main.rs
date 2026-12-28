@@ -16,7 +16,6 @@ use std::{
 };
 use tokio::sync::Mutex;
 
-const SERVER_NAME: &str = "www.microsoft.com";
 const SHORT_ID: &str = "0123456789abcdef";
 const XHTTP_PATH: &str = "/iris";
 
@@ -375,7 +374,14 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
         .nodes
         .values()
         .filter(|n| n.exit && n.enabled && n.id != node.id)
-        .map(|n| serde_json::json!({"id": n.id, "address": n.address, "public_key": n.reality_pub}))
+        .map(|n| {
+            serde_json::json!({
+                "id": n.id,
+                "address": n.address,
+                "domain": format!("{}.15h1.ru", n.id),
+                "public_key": n.reality_pub
+            })
+        })
         .collect();
     let users: Vec<_> = config
         .users
@@ -389,9 +395,15 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
             serde_json::json!({"name": u.name, "uuid": u.uuid, "via": via})
         })
         .collect();
-    json(
-        serde_json::json!({"id": node.id, "address": node.address, "entry": node.entry, "exit": node.exit, "exits": exits, "users": users}),
-    )
+    json(serde_json::json!({
+        "id": node.id,
+        "address": node.address,
+        "domain": format!("{}.15h1.ru", node.id),
+        "entry": node.entry,
+        "exit": node.exit,
+        "exits": exits,
+        "users": users
+    }))
 }
 
 async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::response::Response {
@@ -403,12 +415,13 @@ async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::r
     let mut links = Vec::new();
     for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
         if let Some(pbk) = &node.reality_pub {
+            let domain = format!("{}.15h1.ru", node.id);
             links.push(format!(
                 "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#15h1VPN-{}",
                 user.uuid,
-                node.address,
+                domain,
                 pbk,
-                SERVER_NAME,
+                domain,
                 SHORT_ID,
                 XHTTP_PATH.replace('/', "%2F"),
                 node.id
