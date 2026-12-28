@@ -66,6 +66,18 @@ async function setCountry(node: Node, country: string) {
   }
 }
 
+async function setRole(node: Node, role: string) {
+  try {
+    await api(`/api/node/${node.id}/role`, "POST", {
+      entry: role === "entry" || role === "both",
+      exit: role === "exit" || role === "both",
+    });
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
+}
+
 async function createUser() {
   try {
     await api("/api/user", "POST", { name: userForm.name, route: userForm.route || null, squad: userForm.squad || null });
@@ -220,7 +232,13 @@ async function copySub(user: User) {
       {#each nodes as n}
         <tr>
           <td>{n.id}</td><td>{n.address}</td>
-          <td>{n.entry ? "да" : "—"}</td><td>{n.exit ? "да" : "—"}</td>
+          <td>
+            <select aria-label={`Роль ${n.id}`} value={n.entry && n.exit ? "both" : n.entry ? "entry" : "exit"} onchange={(e) => setRole(n, e.currentTarget.value)}>
+              <option value="entry">вход</option>
+              <option value="exit">выход</option>
+              <option value="both">вход+выход</option>
+            </select>
+          </td><td>{n.exit ? "да" : "—"}</td>
           <td>{n.enabled ? "Включена" : "Выключена"}</td>
           <td><Button variant="outline" onclick={() => toggleNode(n)}>{n.enabled ? "Выключить" : "Включить"}</Button></td>
           <td>

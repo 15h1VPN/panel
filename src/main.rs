@@ -431,6 +431,35 @@ async fn set_node_country(
 }
 
 #[derive(Deserialize)]
+struct RoleChange {
+    entry: bool,
+    exit: bool,
+}
+
+/// Change a node's role (entry and/or exit). Routes are not rewritten automatically.
+async fn set_node_role(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(change): Json<RoleChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    if !change.entry && !change.exit {
+        return Err(fail("node must be entry or exit"));
+    }
+    let mut config = app.state.lock().await;
+    let node = config
+        .nodes
+        .get_mut(&id)
+        .ok_or((StatusCode::NOT_FOUND, "no node".to_string()))?;
+    node.entry = change.entry;
+    node.exit = change.exit;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"node": id, "entry": change.entry, "exit": change.exit}))
+}
+
+#[derive(Deserialize)]
 struct UserInput {
     name: String,
     route: Option<String>,
@@ -897,6 +926,7 @@ fn main() -> Result {
         .route("/api/node", post(create_node))
         .route("/api/node/{id}", post(set_node))
         .route("/api/node/{id}/country", post(set_node_country))
+        .route("/api/node/{id}/role", post(set_node_role))
         .route("/api/node/{id}/config", get(node_config))
         .route("/api/node/{id}/register", post(register_node))
         .route("/api/user", post(create_user))
