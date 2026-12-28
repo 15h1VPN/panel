@@ -424,6 +424,7 @@ async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::r
         [
             ("content-type", "text/plain; charset=utf-8"),
             ("cache-control", "no-store"),
+            ("access-control-allow-origin", "*"),
         ],
         body,
     )
