@@ -994,8 +994,9 @@ WantedBy=multi-user.target
 EOF_XRAY
 
 mkdir -p /etc/xray /var/www/selfsteal
-curl -fsSL -H "Authorization: Bearer $NODE_KEY" "$PANEL_URL/api/node/$NODE_ID/agent" -o /usr/local/bin/vpn-node
-chmod 755 /usr/local/bin/vpn-node
+curl -fsSL -H "Authorization: Bearer $NODE_KEY" "$PANEL_URL/api/node/$NODE_ID/agent" -o /tmp/vpn-node.new
+chmod 755 /tmp/vpn-node.new
+mv -f /tmp/vpn-node.new /usr/local/bin/vpn-node
 
 cat > /etc/15h1vpn-node.env <<EOF_ENV
 PANEL_URL=$PANEL_URL
