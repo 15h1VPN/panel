@@ -112,6 +112,16 @@ async function toggleUser(user: User) {
   await refresh();
 }
 
+async function deleteUser(user: User) {
+  if (!confirm(`Удалить клиента ${user.name}?`)) return;
+  try {
+    await api(`/api/user/${user.name}/delete`, "POST");
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
+}
+
 async function setRoute(user: User, route: string) {
   try {
     await api(`/api/user/${user.name}/route`, "POST", { route: route || null });
@@ -262,6 +272,7 @@ async function copySub(user: User) {
       {/each}
       <Button variant="outline" onclick={() => copySub(u)}>{copiedFor === u.name ? "Ссылка скопирована" : "Копировать подписку"}</Button>
       <Button variant="outline" onclick={() => toggleUser(u)}>{u.enabled ? "Отключить" : "Включить"}</Button>
+      <Button variant="outline" onclick={() => deleteUser(u)}>Удалить</Button>
     </div>
   {/each}
 {/snippet}

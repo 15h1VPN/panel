@@ -12222,7 +12222,7 @@ var root_7 = from_html(`<th> </th>`);
 var root_8 = from_html(`<tr><td> </td><td> </td><td> </td><td> </td><td> </td><td><!></td><td><select><option>\u2014</option><!></select></td></tr>`);
 var root_9 = from_html(`<!> <!> <!> <label>\u0421\u0442\u0440\u0430\u043D\u0430 <select><option>\u2014</option><!></select></label> <!> <!> <!> <table><thead><tr><!><th></th></tr></thead><tbody></tbody></table>`, 1);
 var root_10 = from_html(`<label> <select><option>\u043D\u0435\u0442 \u0432 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0435</option><!></select></label>`);
-var root_11 = from_html(`<div class="cx-row"><b> </b><code> </code> <span> </span> <select><option>\u0431\u0435\u0437 \u0433\u0440\u0443\u043F\u043F\u044B</option><!></select> <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select> <!> <!> <!></div>`);
+var root_11 = from_html(`<div class="cx-row"><b> </b><code> </code> <span> </span> <select><option>\u0431\u0435\u0437 \u0433\u0440\u0443\u043F\u043F\u044B</option><!></select> <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select> <!> <!> <!> <!></div>`);
 var root_124 = from_html(`<!> <label>\u041C\u0430\u0440\u0448\u0440\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select></label> <label>\u0413\u0440\u0443\u043F\u043F\u0430 <select><option>\u2014</option><!></select></label> <!> <!>`, 1);
 var root_132 = from_html(`<label> <select><option>\u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0430</option><!></select></label>`);
 var root_142 = from_html(`<div class="cx-row"><b> </b> <!></div>`);
@@ -12639,6 +12639,17 @@ function App($$anchor, $$props) {
         },
         $$slots: { default: true }
       });
+      var node_26 = sibling(node_25, 2);
+      Button(node_26, {
+        variant: "outline",
+        onclick: () => deleteUser(get(u)),
+        children: ($$anchor4, $$slotProps) => {
+          next();
+          var text_28 = text("\u0423\u0434\u0430\u043B\u0438\u0442\u044C");
+          append($$anchor4, text_28);
+        },
+        $$slots: { default: true }
+      });
       reset(div_2);
       template_effect(() => {
         set_text(text_19, get(u).name);
@@ -12663,8 +12674,8 @@ function App($$anchor, $$props) {
   };
   const squadsTab = ($$anchor2) => {
     var fragment_6 = root_162();
-    var node_26 = first_child(fragment_6);
-    Input(node_26, {
+    var node_27 = first_child(fragment_6);
+    Input(node_27, {
       label: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B",
       get value() {
         return squadForm.name;
@@ -12673,40 +12684,40 @@ function App($$anchor, $$props) {
         squadForm.name = $$value;
       }
     });
-    var node_27 = sibling(node_26, 2);
-    Button(node_27, {
+    var node_28 = sibling(node_27, 2);
+    Button(node_28, {
       onclick: createSquad,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_28 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0433\u0440\u0443\u043F\u043F\u0443");
-        append($$anchor3, text_28);
+        var text_29 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0433\u0440\u0443\u043F\u043F\u0443");
+        append($$anchor3, text_29);
       },
       $$slots: { default: true }
     });
-    var node_28 = sibling(node_27, 2);
+    var node_29 = sibling(node_28, 2);
     each(
-      node_28,
+      node_29,
       17,
       () => get(squads),
       index,
       ($$anchor3, s) => {
         var div_3 = root_142();
         var b_2 = child(div_3);
-        var text_29 = only_child(b_2, true);
-        var node_29 = sibling(b_2, 2);
-        each(node_29, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
+        var text_30 = only_child(b_2, true);
+        var node_30 = sibling(b_2, 2);
+        each(node_30, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
           var label_4 = root_132();
-          var text_30 = child(label_4);
-          var select_7 = sibling(text_30);
+          var text_31 = child(label_4);
+          var select_7 = sibling(text_31);
           var option_14 = child(select_7);
           option_14.value = option_14.__value = "";
-          var node_30 = sibling(option_14);
-          each(node_30, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
+          var node_31 = sibling(option_14);
+          each(node_31, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
             var option_15 = root_6();
-            var text_31 = only_child(option_15, true);
+            var text_32 = only_child(option_15, true);
             var option_15_value = {};
             template_effect(() => {
-              set_text(text_31, get(exit).id);
+              set_text(text_32, get(exit).id);
               if (option_15_value !== (option_15_value = get(exit).id)) {
                 option_15.value = (option_15.__value = option_15_value) ?? "";
               }
@@ -12718,7 +12729,7 @@ function App($$anchor, $$props) {
           init_select(select_7);
           reset(label_4);
           template_effect(() => {
-            set_text(text_30, `${get(entry).id ?? ""} \u2192 `);
+            set_text(text_31, `${get(entry).id ?? ""} \u2192 `);
             set_attribute2(select_7, "aria-label", `${get(s).name} ${get(entry).id}`);
             if (select_7_value !== (select_7_value = get(s).routes?.[get(entry).id] ?? "")) {
               select_7.value = (select_7.__value = select_7_value) ?? "", select_option(select_7, select_7_value);
@@ -12728,7 +12739,7 @@ function App($$anchor, $$props) {
           append($$anchor4, label_4);
         });
         reset(div_3);
-        template_effect(() => set_text(text_29, get(s).name));
+        template_effect(() => set_text(text_30, get(s).name));
         append($$anchor3, div_3);
       },
       ($$anchor3) => {
@@ -12740,8 +12751,8 @@ function App($$anchor, $$props) {
   };
   const nodeTab = ($$anchor2) => {
     var fragment_7 = root_172();
-    var node_31 = first_child(fragment_7);
-    Input(node_31, {
+    var node_32 = first_child(fragment_7);
+    Input(node_32, {
       label: "ID \u043D\u043E\u0434\u044B \u0434\u043B\u044F \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438",
       get value() {
         return get(nodeId);
@@ -12750,13 +12761,13 @@ function App($$anchor, $$props) {
         set(nodeId, $$value, true);
       }
     });
-    var node_32 = sibling(node_31, 2);
-    Button(node_32, {
+    var node_33 = sibling(node_32, 2);
+    Button(node_33, {
       onclick: () => location.href = `/api/node/${get(nodeId)}/config`,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_32 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
-        append($$anchor3, text_32);
+        var text_33 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
+        append($$anchor3, text_33);
       },
       $$slots: { default: true }
     });
@@ -12903,6 +12914,15 @@ function App($$anchor, $$props) {
     await api(`/api/user/${user.name}`, "POST", { enabled: !user.enabled });
     await refresh();
   }
+  async function deleteUser(user) {
+    if (!confirm(`\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430 ${user.name}?`)) return;
+    try {
+      await api(`/api/user/${user.name}/delete`, "POST");
+      await refresh();
+    } catch (e) {
+      set(error, String(e), true);
+    }
+  }
   async function setRoute(user, route) {
     try {
       await api(`/api/user/${user.name}/route`, "POST", { route: route || null });
@@ -12938,15 +12958,15 @@ function App($$anchor, $$props) {
   }
   var fragment_8 = root_192();
   var header = first_child(fragment_8);
-  var node_33 = sibling(child(header), 4);
-  Switch_1(node_33, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
+  var node_34 = sibling(child(header), 4);
+  Switch_1(node_34, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
   reset(header);
-  var node_34 = sibling(header, 2);
+  var node_35 = sibling(header, 2);
   {
     var consequent_2 = ($$anchor2) => {
       var main = root_182();
-      var node_35 = sibling(child(main), 2);
-      Input(node_35, {
+      var node_36 = sibling(child(main), 2);
+      Input(node_36, {
         label: "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u044B\u0439 \u0442\u043E\u043A\u0435\u043D",
         type: "password",
         get value() {
@@ -12956,16 +12976,16 @@ function App($$anchor, $$props) {
           set(draft, $$value, true);
         }
       });
-      var node_36 = sibling(node_35, 2);
-      Button(node_36, {
+      var node_37 = sibling(node_36, 2);
+      Button(node_37, {
         onclick: () => {
           set(token, get(draft), true);
           refresh();
         },
         children: ($$anchor3, $$slotProps) => {
           next();
-          var text_33 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
-          append($$anchor3, text_33);
+          var text_34 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
+          append($$anchor3, text_34);
         },
         $$slots: { default: true }
       });
@@ -12995,7 +13015,7 @@ function App($$anchor, $$props) {
         });
       }
     };
-    if_block(node_34, ($$render) => {
+    if_block(node_35, ($$render) => {
       if (!get(token)) $$render(consequent_2);
       else $$render(alternate, -1);
     });

@@ -503,6 +503,21 @@ async fn set_user(
     json(serde_json::json!({"name": name, "enabled": change.enabled}))
 }
 
+async fn delete_user(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    if config.users.remove(&name).is_none() {
+        return Err((StatusCode::NOT_FOUND, "no user".to_string()));
+    }
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name, "deleted": true}))
+}
+
 /// A node authenticates with its bootstrap key. Entries receive the list of
 /// enabled exits to forward failed direct connects to; exits receive users and
 /// the entry settings needed to chain a user through an exit.
@@ -889,6 +904,7 @@ fn main() -> Result {
         .route("/api/user/{name}/route", post(set_user_route))
         .route("/api/user/{name}/routes", post(set_user_routes))
         .route("/api/user/{name}/squad", post(set_user_squad))
+        .route("/api/user/{name}/delete", post(delete_user))
         .route("/api/squad", post(create_squad))
         .route("/api/squad/{name}/routes", post(set_squad_routes))
         .route("/sub/{uuid}", get(subscription))
