@@ -448,7 +448,7 @@ async fn subscription(
         );
         for (node_id, domain, pbk) in &entries {
             body.push_str(&format!(
-                "  - name: \"15h1VPN-{node_id}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
+                "  - name: \"15h1VPN-{node_id}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n      support-x25519mlkem768: true\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
                 user.uuid
             ));
         }
