@@ -4736,6 +4736,11 @@ function autofocus(dom, value) {
     });
   }
 }
+function remove_textarea_child(dom) {
+  if (hydrating && get_first_child(dom) !== null) {
+    clear_text_content(dom);
+  }
+}
 var listening_to_form_reset = false;
 function add_form_reset_listener() {
   if (!listening_to_form_reset) {
@@ -12219,7 +12224,7 @@ var root_42 = from_html(`<p role="alert"> </p>`);
 var root_5 = from_html(`<h2>\u0418\u043D\u0444\u0440\u0430\u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0430</h2> <!> <!> <!>`, 1);
 var root_6 = from_html(`<option> </option>`);
 var root_7 = from_html(`<th> </th>`);
-var root_8 = from_html(`<tr><td> </td><td> </td><td><select><option>\u0432\u0445\u043E\u0434</option><option>\u0432\u044B\u0445\u043E\u0434</option><option>\u0432\u0445\u043E\u0434+\u0432\u044B\u0445\u043E\u0434</option></select></td><td> </td><td> </td><td><!></td><td><select><option>\u2014</option><!></select></td></tr>`);
+var root_8 = from_html(`<tr><td> </td><td> </td><td><select><option>\u0432\u0445\u043E\u0434</option><option>\u0432\u044B\u0445\u043E\u0434</option><option>\u0432\u0445\u043E\u0434+\u0432\u044B\u0445\u043E\u0434</option></select></td><td> </td><td> </td><td><!></td><td><select><option>\u2014</option><!></select></td><td><!> <!></td></tr>`);
 var root_9 = from_html(`<!> <!> <!> <label>\u0421\u0442\u0440\u0430\u043D\u0430 <select><option>\u2014</option><!></select></label> <!> <!> <!> <table><thead><tr><!><th></th></tr></thead><tbody></tbody></table>`, 1);
 var root_10 = from_html(`<label> <select><option>\u043D\u0435\u0442 \u0432 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0435</option><!></select></label>`);
 var root_11 = from_html(`<div class="cx-row"><b> </b><code> </code> <span> </span> <select><option>\u0431\u0435\u0437 \u0433\u0440\u0443\u043F\u043F\u044B</option><!></select> <select><option>\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E</option><!></select> <!> <!> <!> <!></div>`);
@@ -12228,9 +12233,15 @@ var root_132 = from_html(`<label> <select><option>\u043D\u0435\u0442 \u0434\u043
 var root_142 = from_html(`<div class="cx-row"><b> </b> <!></div>`);
 var root_152 = from_html(`<p>\u0413\u0440\u0443\u043F\u043F \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.</p>`);
 var root_162 = from_html(`<!> <!> <!>`, 1);
-var root_172 = from_html(`<!> <!>`, 1);
-var root_182 = from_html(`<main class="login"><h1>\u0412\u0445\u043E\u0434</h1> <!> <!></main>`);
-var root_192 = from_html(`<header><strong>15h1VPN</strong> <span>IRIS / \u043F\u0430\u043D\u0435\u043B\u044C \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F</span> <!></header> <!>`, 1);
+var root_172 = from_html(`<div class="cx-row"><b> </b> <code> </code> <span> </span> <span> </span> <!> <!></div>`);
+var root_182 = from_html(`<p>\u0422\u0443\u043D\u043D\u0435\u043B\u0435\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.</p>`);
+var root_192 = from_html(`<h2>WireGuard-\u0442\u0443\u043D\u043D\u0435\u043B\u0438 \u043C\u0435\u0436\u0434\u0443 \u043D\u043E\u0434\u0430\u043C\u0438</h2> <div class="cx-row"><!> <label>\u0412\u0445\u043E\u0434 <select><option>\u2014</option><!></select></label> <label>\u0412\u044B\u0445\u043E\u0434 <select><option>\u2014</option><!></select></label></div> <div class="cx-row"><!> <!> <!> <!> <!> <!></div> <!> <!> <!>`, 1);
+var root_20 = from_html(`<span> </span>`);
+var root_21 = from_html(`<h2>\u041C\u0430\u043A\u0435\u0442 \u0441\u0435\u043B\u0444\u0441\u0442\u0438\u043B\u0430</h2> <p>HTML-\u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430, \u043A\u043E\u0442\u043E\u0440\u0430\u044F \u043E\u0442\u0434\u0430\u0451\u0442\u0441\u044F \u043D\u0430 \u0434\u043E\u043C\u0435\u043D\u0430\u0445 \u043D\u043E\u0434. \u041D\u043E\u0434\u044B \u0437\u0430\u0431\u0438\u0440\u0430\u044E\u0442 \u0435\u0451 \u043F\u0440\u0438 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u043C \u043E\u043F\u0440\u043E\u0441\u0435 (10 \u0441\u0435\u043A).</p> <textarea rows="22" style="width: 100%" aria-label="HTML \u0441\u0435\u043B\u0444\u0441\u0442\u0438\u043B\u0430"></textarea> <div class="cx-row"><!> <!> <!></div> <h2>SSH-\u043A\u043B\u044E\u0447 \u043F\u0430\u043D\u0435\u043B\u0438</h2> <code> </code>`, 1);
+var root_222 = from_html(`<!> <!>`, 1);
+var root_232 = from_html(`<main class="login"><h1>\u0412\u0445\u043E\u0434</h1> <!> <!></main>`);
+var root_242 = from_html(`<pre style="white-space: pre-wrap"> </pre>`);
+var root_25 = from_html(`<header><strong>15h1VPN</strong> <span>IRIS / \u043F\u0430\u043D\u0435\u043B\u044C \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F</span> <!></header> <!>`, 1);
 function App($$anchor, $$props) {
   push($$props, true);
   const overview = ($$anchor2) => {
@@ -12462,6 +12473,38 @@ function App($$anchor, $$props) {
       var select_2_value;
       init_select(select_2);
       reset(td_6);
+      var td_7 = sibling(td_6);
+      var node_15 = child(td_7);
+      Button(node_15, {
+        variant: "outline",
+        onclick: () => copyInstall(get(n2)),
+        children: ($$anchor4, $$slotProps) => {
+          next();
+          var text_15 = text();
+          template_effect(() => set_text(text_15, get(copiedInstall) === get(n2).id ? "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430" : "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438"));
+          append($$anchor4, text_15);
+        },
+        $$slots: { default: true }
+      });
+      var node_16 = sibling(node_15, 2);
+      {
+        let $0 = user_derived(() => get(sshBusy) === get(n2).id);
+        Button(node_16, {
+          variant: "outline",
+          get disabled() {
+            return get($0);
+          },
+          onclick: () => runSsh(get(n2), "install"),
+          children: ($$anchor4, $$slotProps) => {
+            next();
+            var text_16 = text();
+            template_effect(() => set_text(text_16, get(sshBusy) === get(n2).id ? "\u0412\u044B\u043F\u043E\u043B\u043D\u044F\u044E\u2026" : "SSH \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C"));
+            append($$anchor4, text_16);
+          },
+          $$slots: { default: true }
+        });
+      }
+      reset(td_7);
       reset(tr_1);
       template_effect(() => {
         set_text(text_9, get(n2).id);
@@ -12487,9 +12530,9 @@ function App($$anchor, $$props) {
     append($$anchor2, fragment_1);
   };
   const usersTab = ($$anchor2) => {
-    var fragment_3 = root_124();
-    var node_15 = first_child(fragment_3);
-    Input(node_15, {
+    var fragment_5 = root_124();
+    var node_17 = first_child(fragment_5);
+    Input(node_17, {
       label: "\u0418\u043C\u044F \u043A\u043B\u0438\u0435\u043D\u0442\u0430",
       get value() {
         return userForm.name;
@@ -12498,17 +12541,17 @@ function App($$anchor, $$props) {
         userForm.name = $$value;
       }
     });
-    var label_1 = sibling(node_15, 2);
+    var label_1 = sibling(node_17, 2);
     var select_3 = sibling(child(label_1));
     var option_7 = child(select_3);
     option_7.value = option_7.__value = "";
-    var node_16 = sibling(option_7);
-    each(node_16, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor3, n2) => {
+    var node_18 = sibling(option_7);
+    each(node_18, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor3, n2) => {
       var option_8 = root_6();
-      var text_15 = only_child(option_8, true);
+      var text_17 = only_child(option_8, true);
       var option_8_value = {};
       template_effect(() => {
-        set_text(text_15, get(n2).id);
+        set_text(text_17, get(n2).id);
         if (option_8_value !== (option_8_value = get(n2).id)) {
           option_8.value = (option_8.__value = option_8_value) ?? "";
         }
@@ -12522,13 +12565,13 @@ function App($$anchor, $$props) {
     var select_4 = sibling(child(label_2));
     var option_9 = child(select_4);
     option_9.value = option_9.__value = "";
-    var node_17 = sibling(option_9);
-    each(node_17, 17, () => get(squads), index, ($$anchor3, s) => {
+    var node_19 = sibling(option_9);
+    each(node_19, 17, () => get(squads), index, ($$anchor3, s) => {
       var option_10 = root_6();
-      var text_16 = only_child(option_10, true);
+      var text_18 = only_child(option_10, true);
       var option_10_value = {};
       template_effect(() => {
-        set_text(text_16, get(s).name);
+        set_text(text_18, get(s).name);
         if (option_10_value !== (option_10_value = get(s).name)) {
           option_10.value = (option_10.__value = option_10_value) ?? "";
         }
@@ -12538,35 +12581,35 @@ function App($$anchor, $$props) {
     reset(select_4);
     init_select(select_4);
     reset(label_2);
-    var node_18 = sibling(label_2, 2);
-    Button(node_18, {
+    var node_20 = sibling(label_2, 2);
+    Button(node_20, {
       onclick: createUser,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_17 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430");
-        append($$anchor3, text_17);
+        var text_19 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430");
+        append($$anchor3, text_19);
       },
       $$slots: { default: true }
     });
-    var node_19 = sibling(node_18, 2);
-    each(node_19, 17, () => get(users), index, ($$anchor3, u) => {
+    var node_21 = sibling(node_20, 2);
+    each(node_21, 17, () => get(users), index, ($$anchor3, u) => {
       var div_2 = root_11();
       var b_1 = child(div_2);
-      var text_18 = only_child(b_1, true);
+      var text_20 = only_child(b_1, true);
       var code_1 = sibling(b_1);
-      var text_19 = only_child(code_1, true);
+      var text_21 = only_child(code_1, true);
       var span_1 = sibling(code_1, 2);
-      var text_20 = only_child(span_1, true);
+      var text_22 = only_child(span_1, true);
       var select_5 = sibling(span_1, 2);
       var option_11 = child(select_5);
       option_11.value = option_11.__value = "";
-      var node_20 = sibling(option_11);
-      each(node_20, 17, () => get(squads), index, ($$anchor4, s) => {
+      var node_22 = sibling(option_11);
+      each(node_22, 17, () => get(squads), index, ($$anchor4, s) => {
         var option_12 = root_6();
-        var text_21 = only_child(option_12, true);
+        var text_23 = only_child(option_12, true);
         var option_12_value = {};
         template_effect(() => {
-          set_text(text_21, get(s).name);
+          set_text(text_23, get(s).name);
           if (option_12_value !== (option_12_value = get(s).name)) {
             option_12.value = (option_12.__value = option_12_value) ?? "";
           }
@@ -12579,13 +12622,13 @@ function App($$anchor, $$props) {
       var select_6 = sibling(select_5, 2);
       var option_13 = child(select_6);
       option_13.value = option_13.__value = "";
-      var node_21 = sibling(option_13);
-      each(node_21, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor4, n2) => {
+      var node_23 = sibling(option_13);
+      each(node_23, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor4, n2) => {
         var option_14 = root_6();
-        var text_22 = only_child(option_14, true);
+        var text_24 = only_child(option_14, true);
         var option_14_value = {};
         template_effect(() => {
-          set_text(text_22, get(n2).id);
+          set_text(text_24, get(n2).id);
           if (option_14_value !== (option_14_value = get(n2).id)) {
             option_14.value = (option_14.__value = option_14_value) ?? "";
           }
@@ -12595,20 +12638,20 @@ function App($$anchor, $$props) {
       reset(select_6);
       var select_6_value;
       init_select(select_6);
-      var node_22 = sibling(select_6, 2);
-      each(node_22, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
+      var node_24 = sibling(select_6, 2);
+      each(node_24, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
         var label_3 = root_10();
-        var text_23 = child(label_3);
-        var select_7 = sibling(text_23);
+        var text_25 = child(label_3);
+        var select_7 = sibling(text_25);
         var option_15 = child(select_7);
         option_15.value = option_15.__value = "";
-        var node_23 = sibling(option_15);
-        each(node_23, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
+        var node_25 = sibling(option_15);
+        each(node_25, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
           var option_16 = root_6();
-          var text_24 = only_child(option_16, true);
+          var text_26 = only_child(option_16, true);
           var option_16_value = {};
           template_effect(() => {
-            set_text(text_24, get(exit).id);
+            set_text(text_26, get(exit).id);
             if (option_16_value !== (option_16_value = get(exit).id)) {
               option_16.value = (option_16.__value = option_16_value) ?? "";
             }
@@ -12620,7 +12663,7 @@ function App($$anchor, $$props) {
         init_select(select_7);
         reset(label_3);
         template_effect(() => {
-          set_text(text_23, `${get(entry).id ?? ""} \u2192 `);
+          set_text(text_25, `${get(entry).id ?? ""} \u2192 `);
           set_attribute2(select_7, "aria-label", `${get(entry).id} ${get(u).name}`);
           if (select_7_value !== (select_7_value = get(u).routes?.[get(entry).id] ?? "")) {
             select_7.value = (select_7.__value = select_7_value) ?? "", select_option(select_7, select_7_value);
@@ -12629,46 +12672,46 @@ function App($$anchor, $$props) {
         delegated("change", select_7, (e) => setRoutes(get(u), get(entry).id, e.currentTarget.value));
         append($$anchor4, label_3);
       });
-      var node_24 = sibling(node_22, 2);
-      Button(node_24, {
+      var node_26 = sibling(node_24, 2);
+      Button(node_26, {
         variant: "outline",
         onclick: () => copySub(get(u)),
         children: ($$anchor4, $$slotProps) => {
           next();
-          var text_25 = text();
-          template_effect(() => set_text(text_25, get(copiedFor) === get(u).name ? "\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430" : "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443"));
-          append($$anchor4, text_25);
+          var text_27 = text();
+          template_effect(() => set_text(text_27, get(copiedFor) === get(u).name ? "\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430" : "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443"));
+          append($$anchor4, text_27);
         },
         $$slots: { default: true }
       });
-      var node_25 = sibling(node_24, 2);
-      Button(node_25, {
+      var node_27 = sibling(node_26, 2);
+      Button(node_27, {
         variant: "outline",
         onclick: () => toggleUser(get(u)),
         children: ($$anchor4, $$slotProps) => {
           next();
-          var text_26 = text();
-          template_effect(() => set_text(text_26, get(u).enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
-          append($$anchor4, text_26);
+          var text_28 = text();
+          template_effect(() => set_text(text_28, get(u).enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
+          append($$anchor4, text_28);
         },
         $$slots: { default: true }
       });
-      var node_26 = sibling(node_25, 2);
-      Button(node_26, {
+      var node_28 = sibling(node_27, 2);
+      Button(node_28, {
         variant: "outline",
         onclick: () => deleteUser(get(u)),
         children: ($$anchor4, $$slotProps) => {
           next();
-          var text_27 = text("\u0423\u0434\u0430\u043B\u0438\u0442\u044C");
-          append($$anchor4, text_27);
+          var text_29 = text("\u0423\u0434\u0430\u043B\u0438\u0442\u044C");
+          append($$anchor4, text_29);
         },
         $$slots: { default: true }
       });
       reset(div_2);
       template_effect(() => {
-        set_text(text_18, get(u).name);
-        set_text(text_19, get(u).uuid);
-        set_text(text_20, get(u).enabled ? "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" : "\u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D");
+        set_text(text_20, get(u).name);
+        set_text(text_21, get(u).uuid);
+        set_text(text_22, get(u).enabled ? "\u0430\u043A\u0442\u0438\u0432\u0435\u043D" : "\u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D");
         set_attribute2(select_5, "aria-label", `\u0413\u0440\u0443\u043F\u043F\u0430 ${get(u).name}`);
         if (select_5_value !== (select_5_value = get(u).squad ?? "")) {
           select_5.value = (select_5.__value = select_5_value) ?? "", select_option(select_5, select_5_value);
@@ -12684,12 +12727,12 @@ function App($$anchor, $$props) {
     });
     bind_select_value(select_3, () => userForm.route, ($$value) => userForm.route = $$value);
     bind_select_value(select_4, () => userForm.squad, ($$value) => userForm.squad = $$value);
-    append($$anchor2, fragment_3);
+    append($$anchor2, fragment_5);
   };
   const squadsTab = ($$anchor2) => {
-    var fragment_6 = root_162();
-    var node_27 = first_child(fragment_6);
-    Input(node_27, {
+    var fragment_8 = root_162();
+    var node_29 = first_child(fragment_8);
+    Input(node_29, {
       label: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B",
       get value() {
         return squadForm.name;
@@ -12698,40 +12741,40 @@ function App($$anchor, $$props) {
         squadForm.name = $$value;
       }
     });
-    var node_28 = sibling(node_27, 2);
-    Button(node_28, {
+    var node_30 = sibling(node_29, 2);
+    Button(node_30, {
       onclick: createSquad,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_28 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0433\u0440\u0443\u043F\u043F\u0443");
-        append($$anchor3, text_28);
+        var text_30 = text("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0433\u0440\u0443\u043F\u043F\u0443");
+        append($$anchor3, text_30);
       },
       $$slots: { default: true }
     });
-    var node_29 = sibling(node_28, 2);
+    var node_31 = sibling(node_30, 2);
     each(
-      node_29,
+      node_31,
       17,
       () => get(squads),
       index,
       ($$anchor3, s) => {
         var div_3 = root_142();
         var b_2 = child(div_3);
-        var text_29 = only_child(b_2, true);
-        var node_30 = sibling(b_2, 2);
-        each(node_30, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
+        var text_31 = only_child(b_2, true);
+        var node_32 = sibling(b_2, 2);
+        each(node_32, 17, () => get(nodes).filter((n2) => n2.enabled && n2.entry), index, ($$anchor4, entry) => {
           var label_4 = root_132();
-          var text_30 = child(label_4);
-          var select_8 = sibling(text_30);
+          var text_32 = child(label_4);
+          var select_8 = sibling(text_32);
           var option_17 = child(select_8);
           option_17.value = option_17.__value = "";
-          var node_31 = sibling(option_17);
-          each(node_31, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
+          var node_33 = sibling(option_17);
+          each(node_33, 17, () => get(nodes).filter((n2) => n2.enabled && n2.exit), index, ($$anchor5, exit) => {
             var option_18 = root_6();
-            var text_31 = only_child(option_18, true);
+            var text_33 = only_child(option_18, true);
             var option_18_value = {};
             template_effect(() => {
-              set_text(text_31, get(exit).id);
+              set_text(text_33, get(exit).id);
               if (option_18_value !== (option_18_value = get(exit).id)) {
                 option_18.value = (option_18.__value = option_18_value) ?? "";
               }
@@ -12743,7 +12786,7 @@ function App($$anchor, $$props) {
           init_select(select_8);
           reset(label_4);
           template_effect(() => {
-            set_text(text_30, `${get(entry).id ?? ""} \u2192 `);
+            set_text(text_32, `${get(entry).id ?? ""} \u2192 `);
             set_attribute2(select_8, "aria-label", `${get(s).name} ${get(entry).id}`);
             if (select_8_value !== (select_8_value = get(s).routes?.[get(entry).id] ?? "")) {
               select_8.value = (select_8.__value = select_8_value) ?? "", select_option(select_8, select_8_value);
@@ -12753,7 +12796,7 @@ function App($$anchor, $$props) {
           append($$anchor4, label_4);
         });
         reset(div_3);
-        template_effect(() => set_text(text_29, get(s).name));
+        template_effect(() => set_text(text_31, get(s).name));
         append($$anchor3, div_3);
       },
       ($$anchor3) => {
@@ -12761,12 +12804,257 @@ function App($$anchor, $$props) {
         append($$anchor3, p_3);
       }
     );
-    append($$anchor2, fragment_6);
+    append($$anchor2, fragment_8);
+  };
+  const tunnelsTab = ($$anchor2) => {
+    var fragment_9 = root_192();
+    var div_4 = sibling(first_child(fragment_9), 2);
+    var node_34 = child(div_4);
+    Input(node_34, {
+      label: "\u0418\u043C\u044F \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430",
+      get value() {
+        return tunnelForm.id;
+      },
+      set value($$value) {
+        tunnelForm.id = $$value;
+      }
+    });
+    var label_5 = sibling(node_34, 2);
+    var select_9 = sibling(child(label_5));
+    var option_19 = child(select_9);
+    option_19.value = option_19.__value = "";
+    var node_35 = sibling(option_19);
+    each(node_35, 17, () => get(nodes).filter((n2) => n2.entry), index, ($$anchor3, n2) => {
+      var option_20 = root_6();
+      var text_34 = only_child(option_20, true);
+      var option_20_value = {};
+      template_effect(() => {
+        set_text(text_34, get(n2).id);
+        if (option_20_value !== (option_20_value = get(n2).id)) {
+          option_20.value = (option_20.__value = option_20_value) ?? "";
+        }
+      });
+      append($$anchor3, option_20);
+    });
+    reset(select_9);
+    init_select(select_9);
+    reset(label_5);
+    var label_6 = sibling(label_5, 2);
+    var select_10 = sibling(child(label_6));
+    var option_21 = child(select_10);
+    option_21.value = option_21.__value = "";
+    var node_36 = sibling(option_21);
+    each(node_36, 17, () => get(nodes).filter((n2) => n2.exit), index, ($$anchor3, n2) => {
+      var option_22 = root_6();
+      var text_35 = only_child(option_22, true);
+      var option_22_value = {};
+      template_effect(() => {
+        set_text(text_35, get(n2).id);
+        if (option_22_value !== (option_22_value = get(n2).id)) {
+          option_22.value = (option_22.__value = option_22_value) ?? "";
+        }
+      });
+      append($$anchor3, option_22);
+    });
+    reset(select_10);
+    init_select(select_10);
+    reset(label_6);
+    reset(div_4);
+    var div_5 = sibling(div_4, 2);
+    var node_37 = child(div_5);
+    Input(node_37, {
+      label: "IP \u0432\u0445\u043E\u0434\u0430 (CIDR)",
+      get value() {
+        return tunnelForm.a_ip;
+      },
+      set value($$value) {
+        tunnelForm.a_ip = $$value;
+      }
+    });
+    var node_38 = sibling(node_37, 2);
+    Input(node_38, {
+      label: "IP \u0432\u044B\u0445\u043E\u0434\u0430 (CIDR)",
+      get value() {
+        return tunnelForm.b_ip;
+      },
+      set value($$value) {
+        tunnelForm.b_ip = $$value;
+      }
+    });
+    var node_39 = sibling(node_38, 2);
+    Input(node_39, {
+      label: "\u041F\u043E\u0434\u0441\u0435\u0442\u044C",
+      get value() {
+        return tunnelForm.subnet;
+      },
+      set value($$value) {
+        tunnelForm.subnet = $$value;
+      }
+    });
+    var node_40 = sibling(node_39, 2);
+    Input(node_40, {
+      label: "Mark",
+      type: "number",
+      get value() {
+        return tunnelForm.mark;
+      },
+      set value($$value) {
+        tunnelForm.mark = $$value;
+      }
+    });
+    var node_41 = sibling(node_40, 2);
+    Input(node_41, {
+      label: "MTU",
+      type: "number",
+      get value() {
+        return tunnelForm.mtu;
+      },
+      set value($$value) {
+        tunnelForm.mtu = $$value;
+      }
+    });
+    var node_42 = sibling(node_41, 2);
+    Input(node_42, {
+      label: "\u041F\u043E\u0440\u0442",
+      type: "number",
+      get value() {
+        return tunnelForm.port;
+      },
+      set value($$value) {
+        tunnelForm.port = $$value;
+      }
+    });
+    reset(div_5);
+    var node_43 = sibling(div_5, 2);
+    Button(node_43, {
+      onclick: saveTunnel,
+      children: ($$anchor3, $$slotProps) => {
+        next();
+        var text_36 = text("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0443\u043D\u043D\u0435\u043B\u044C");
+        append($$anchor3, text_36);
+      },
+      $$slots: { default: true }
+    });
+    var node_44 = sibling(node_43, 2);
+    each(
+      node_44,
+      17,
+      () => get(tunnels),
+      index,
+      ($$anchor3, t) => {
+        var div_6 = root_172();
+        var b_3 = child(div_6);
+        var text_37 = only_child(b_3, true);
+        var code_2 = sibling(b_3, 2);
+        var text_38 = only_child(code_2);
+        var span_2 = sibling(code_2, 2);
+        var text_39 = only_child(span_2);
+        var span_3 = sibling(span_2, 2);
+        var text_40 = only_child(span_3, true);
+        var node_45 = sibling(span_3, 2);
+        Button(node_45, {
+          variant: "outline",
+          onclick: () => toggleTunnel(get(t)),
+          children: ($$anchor4, $$slotProps) => {
+            next();
+            var text_41 = text();
+            template_effect(() => set_text(text_41, get(t).enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C"));
+            append($$anchor4, text_41);
+          },
+          $$slots: { default: true }
+        });
+        var node_46 = sibling(node_45, 2);
+        Button(node_46, {
+          variant: "outline",
+          onclick: () => deleteTunnel(get(t)),
+          children: ($$anchor4, $$slotProps) => {
+            next();
+            var text_42 = text("\u0423\u0434\u0430\u043B\u0438\u0442\u044C");
+            append($$anchor4, text_42);
+          },
+          $$slots: { default: true }
+        });
+        reset(div_6);
+        template_effect(() => {
+          set_text(text_37, get(t).id);
+          set_text(text_38, `${get(t).a ?? ""} ${get(t).a_ip ?? ""} \u2194 ${get(t).b ?? ""} ${get(t).b_ip ?? ""}`);
+          set_text(text_39, `mark ${get(t).mark ?? ""} \xB7 mtu ${get(t).mtu ?? ""} \xB7 port ${get(t).port ?? ""}`);
+          set_text(text_40, get(t).enabled ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D");
+        });
+        append($$anchor3, div_6);
+      },
+      ($$anchor3) => {
+        var p_4 = root_182();
+        append($$anchor3, p_4);
+      }
+    );
+    var node_47 = sibling(node_44, 2);
+    {
+      var consequent_2 = ($$anchor3) => {
+        var p_5 = root_42();
+        var text_43 = only_child(p_5, true);
+        template_effect(() => set_text(text_43, get(error)));
+        append($$anchor3, p_5);
+      };
+      if_block(node_47, ($$render) => {
+        if (get(error)) $$render(consequent_2);
+      });
+    }
+    bind_select_value(select_9, () => tunnelForm.a, ($$value) => tunnelForm.a = $$value);
+    bind_select_value(select_10, () => tunnelForm.b, ($$value) => tunnelForm.b = $$value);
+    append($$anchor2, fragment_9);
+  };
+  const selfstealTab = ($$anchor2) => {
+    var fragment_11 = root_21();
+    var textarea = sibling(first_child(fragment_11), 4);
+    remove_textarea_child(textarea);
+    var div_7 = sibling(textarea, 2);
+    var node_48 = child(div_7);
+    Button(node_48, {
+      onclick: saveSelfsteal,
+      children: ($$anchor3, $$slotProps) => {
+        next();
+        var text_44 = text("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043C\u0430\u043A\u0435\u0442");
+        append($$anchor3, text_44);
+      },
+      $$slots: { default: true }
+    });
+    var node_49 = sibling(node_48, 2);
+    Button(node_49, {
+      variant: "outline",
+      onclick: () => {
+        set(selfstealHtml, get(selfstealDefault), true);
+      },
+      children: ($$anchor3, $$slotProps) => {
+        next();
+        var text_45 = text("\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0439");
+        append($$anchor3, text_45);
+      },
+      $$slots: { default: true }
+    });
+    var node_50 = sibling(node_49, 2);
+    {
+      var consequent_3 = ($$anchor3) => {
+        var span_4 = root_20();
+        var text_46 = only_child(span_4, true);
+        template_effect(() => set_text(text_46, get(selfstealMsg)));
+        append($$anchor3, span_4);
+      };
+      if_block(node_50, ($$render) => {
+        if (get(selfstealMsg)) $$render(consequent_3);
+      });
+    }
+    reset(div_7);
+    var code_3 = sibling(div_7, 4);
+    var text_47 = only_child(code_3, true);
+    template_effect(() => set_text(text_47, get(sshPub) || "\u043D\u0435\u0442 \u043A\u043B\u044E\u0447\u0430"));
+    bind_value(textarea, () => get(selfstealHtml), ($$value) => set(selfstealHtml, $$value));
+    append($$anchor2, fragment_11);
   };
   const nodeTab = ($$anchor2) => {
-    var fragment_7 = root_172();
-    var node_32 = first_child(fragment_7);
-    Input(node_32, {
+    var fragment_12 = root_222();
+    var node_51 = first_child(fragment_12);
+    Input(node_51, {
       label: "ID \u043D\u043E\u0434\u044B \u0434\u043B\u044F \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438",
       get value() {
         return get(nodeId);
@@ -12775,17 +13063,17 @@ function App($$anchor, $$props) {
         set(nodeId, $$value, true);
       }
     });
-    var node_33 = sibling(node_32, 2);
-    Button(node_33, {
+    var node_52 = sibling(node_51, 2);
+    Button(node_52, {
       onclick: () => location.href = `/api/node/${get(nodeId)}/config`,
       children: ($$anchor3, $$slotProps) => {
         next();
-        var text_32 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
-        append($$anchor3, text_32);
+        var text_48 = text("\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433");
+        append($$anchor3, text_48);
       },
       $$slots: { default: true }
     });
-    append($$anchor2, fragment_7);
+    append($$anchor2, fragment_12);
   };
   const countries = [
     "ru",
@@ -12826,6 +13114,25 @@ function App($$anchor, $$props) {
   let nodes = state(proxy([]));
   let users = state(proxy([]));
   let squads = state(proxy([]));
+  let tunnels = state(proxy([]));
+  let tunnelForm = proxy({
+    id: "wgpl",
+    a: "",
+    b: "",
+    a_ip: "10.70.0.1/30",
+    b_ip: "10.70.0.2/30",
+    subnet: "10.70.0.0/30",
+    mark: 100,
+    mtu: 1440,
+    port: 51820
+  });
+  let selfstealHtml = state("");
+  let selfstealDefault = state("");
+  let selfstealMsg = state("");
+  let sshPub = state("");
+  let sshOut = state("");
+  let sshBusy = state("");
+  let copiedInstall = state("");
   let error = state("");
   let nodeId = state("");
   let nodeForm = proxy({
@@ -12857,6 +13164,7 @@ function App($$anchor, $$props) {
       set(nodes, data.nodes, true);
       set(users, data.users, true);
       set(squads, data.squads ?? [], true);
+      set(tunnels, data.tunnels ?? [], true);
       set(error, "");
     } catch (e) {
       set(error, String(e), true);
@@ -12972,6 +13280,85 @@ function App($$anchor, $$props) {
     if (pairs.length) return pairs.map(([entry, exit]) => `${entry} \u2192 ${exit}`).join(", ");
     return u.route ?? "\u043F\u0440\u044F\u043C\u043E\u0439 \u0432\u044B\u0445\u043E\u0434";
   }
+  async function loadSelfsteal() {
+    try {
+      const data = await api("/api/selfsteal");
+      set(selfstealHtml, data.html, true);
+      set(selfstealDefault, data.default, true);
+    } catch (e) {
+      set(error, String(e), true);
+    }
+  }
+  async function saveSelfsteal() {
+    try {
+      await api("/api/selfsteal", "POST", { html: get(selfstealHtml) });
+      set(selfstealMsg, "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u2014 \u043D\u043E\u0434\u044B \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442 \u0432 \u0442\u0435\u0447\u0435\u043D\u0438\u0435 10 \u0441\u0435\u043A\u0443\u043D\u0434");
+    } catch (e) {
+      set(selfstealMsg, String(e), true);
+    }
+  }
+  async function saveTunnel() {
+    try {
+      await api("/api/tunnel", "POST", {
+        ...tunnelForm,
+        mark: Number(tunnelForm.mark),
+        mtu: Number(tunnelForm.mtu),
+        port: Number(tunnelForm.port),
+        enabled: true
+      });
+      await refresh();
+    } catch (e) {
+      set(error, String(e), true);
+    }
+  }
+  async function deleteTunnel(t) {
+    if (!confirm(`\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0442\u0443\u043D\u043D\u0435\u043B\u044C ${t.id}?`)) return;
+    try {
+      await api(`/api/tunnel/${t.id}/delete`, "POST");
+      await refresh();
+    } catch (e) {
+      set(error, String(e), true);
+    }
+  }
+  async function toggleTunnel(t) {
+    try {
+      await api(`/api/tunnel/${t.id}`, "POST", { enabled: !t.enabled });
+      await refresh();
+    } catch (e) {
+      set(error, String(e), true);
+    }
+  }
+  function installCmd(n2) {
+    return `curl -fsSL '${location.origin}/api/node/${n2.id}/install.sh?key=${n2.key}' | sudo bash`;
+  }
+  async function copyInstall(n2) {
+    try {
+      await navigator.clipboard.writeText(installCmd(n2));
+      set(copiedInstall, n2.id, true);
+    } catch {
+      set(copiedInstall, "");
+    }
+  }
+  async function runSsh(node, kind, command = "") {
+    set(sshBusy, node.id, true);
+    set(sshOut, "");
+    try {
+      const r2 = kind === "install" ? await api(`/api/node/${node.id}/ssh/install`, "POST") : await api(`/api/node/${node.id}/ssh/run`, "POST", { command });
+      set(sshOut, `[${node.id}] exit ${r2.code}
+${r2.stdout}
+${r2.stderr}`);
+      await refresh();
+    } catch (e) {
+      set(sshOut, String(e), true);
+    }
+    set(sshBusy, "");
+  }
+  function loadSshKey() {
+    api("/api/ssh-key").then((d) => {
+      set(sshPub, d.public_key, true);
+    }).catch(() => {
+    });
+  }
   let copiedFor = state("");
   async function copySub(user) {
     try {
@@ -12981,17 +13368,17 @@ function App($$anchor, $$props) {
       set(copiedFor, "");
     }
   }
-  var fragment_8 = root_192();
-  var header = first_child(fragment_8);
-  var node_34 = sibling(child(header), 4);
-  Switch_1(node_34, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
+  var fragment_13 = root_25();
+  var header = first_child(fragment_13);
+  var node_53 = sibling(child(header), 4);
+  Switch_1(node_53, { label: "\u0413\u043B\u0438\u0442\u0447\u0438", checked: false });
   reset(header);
-  var node_35 = sibling(header, 2);
+  var node_54 = sibling(header, 2);
   {
-    var consequent_2 = ($$anchor2) => {
-      var main = root_182();
-      var node_36 = sibling(child(main), 2);
-      Input(node_36, {
+    var consequent_4 = ($$anchor2) => {
+      var main = root_232();
+      var node_55 = sibling(child(main), 2);
+      Input(node_55, {
         label: "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u044B\u0439 \u0442\u043E\u043A\u0435\u043D",
         type: "password",
         get value() {
@@ -13001,16 +13388,18 @@ function App($$anchor, $$props) {
           set(draft, $$value, true);
         }
       });
-      var node_37 = sibling(node_36, 2);
-      Button(node_37, {
+      var node_56 = sibling(node_55, 2);
+      Button(node_56, {
         onclick: () => {
           set(token, get(draft), true);
           refresh();
+          loadSelfsteal();
+          loadSshKey();
         },
         children: ($$anchor3, $$slotProps) => {
           next();
-          var text_33 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
-          append($$anchor3, text_33);
+          var text_49 = text("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u044C");
+          append($$anchor3, text_49);
         },
         $$slots: { default: true }
       });
@@ -13018,15 +13407,19 @@ function App($$anchor, $$props) {
       append($$anchor2, main);
     };
     var alternate = ($$anchor2) => {
+      var fragment_14 = root_222();
+      var node_57 = first_child(fragment_14);
       {
         let $0 = user_derived(() => [
           { id: "overview", title: "\u041E\u0431\u0437\u043E\u0440", content: overview },
           { id: "nodes", title: "\u041D\u043E\u0434\u044B", content: nodesTab },
           { id: "users", title: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B", content: usersTab },
           { id: "squads", title: "\u0413\u0440\u0443\u043F\u043F\u044B", content: squadsTab },
+          { id: "tunnels", title: "\u0422\u0443\u043D\u043D\u0435\u043B\u0438", content: tunnelsTab },
+          { id: "selfsteal", title: "\u0421\u0435\u043B\u0444\u0441\u0442\u0438\u043B", content: selfstealTab },
           { id: "node", title: "\u041A\u043E\u043D\u0444\u0438\u0433 \u043D\u043E\u0434\u044B", content: nodeTab }
         ]);
-        Tabs_1($$anchor2, {
+        Tabs_1(node_57, {
           label: "\u0420\u0430\u0437\u0434\u0435\u043B\u044B",
           get items() {
             return get($0);
@@ -13039,13 +13432,26 @@ function App($$anchor, $$props) {
           }
         });
       }
+      var node_58 = sibling(node_57, 2);
+      {
+        var consequent_5 = ($$anchor3) => {
+          var pre = root_242();
+          var text_50 = only_child(pre, true);
+          template_effect(() => set_text(text_50, get(sshOut)));
+          append($$anchor3, pre);
+        };
+        if_block(node_58, ($$render) => {
+          if (get(sshOut)) $$render(consequent_5);
+        });
+      }
+      append($$anchor2, fragment_14);
     };
-    if_block(node_35, ($$render) => {
-      if (!get(token)) $$render(consequent_2);
+    if_block(node_54, ($$render) => {
+      if (!get(token)) $$render(consequent_4);
       else $$render(alternate, -1);
     });
   }
-  append($$anchor, fragment_8);
+  append($$anchor, fragment_13);
   pop();
 }
 delegate(["change"]);
