@@ -1,12 +1,12 @@
 use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
     routing::{get, post},
 };
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     env,
     fs::{self, File},
     io::Write,
@@ -406,16 +406,61 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
     }))
 }
 
-async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::response::Response {
+async fn subscription(
+    State(app): State<App>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    Query(query): Query<HashMap<String, String>>,
+) -> axum::response::Response {
+    use axum::body::Body;
+    use axum::http::Response;
     use axum::response::IntoResponse;
+    use base64::Engine;
     let config = app.state.lock().await;
     let Some(user) = config.users.values().find(|u| u.enabled && u.uuid == id) else {
         return (StatusCode::NOT_FOUND, "not found").into_response();
     };
-    let mut links = Vec::new();
+    let mut entries: Vec<(String, String, String)> = Vec::new();
     for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
         if let Some(pbk) = &node.reality_pub {
             let domain = format!("{}.15h1.ru", node.id);
+            entries.push((node.id.clone(), domain, pbk.clone()));
+        }
+    }
+    if entries.is_empty() {
+        return (StatusCode::NOT_FOUND, "no entry nodes").into_response();
+    }
+    let ua = headers
+        .get("user-agent")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let want_yaml = query
+        .get("format")
+        .is_some_and(|f| matches!(f.as_str(), "yaml" | "clash" | "mihomo"))
+        || ua.contains("prizrak")
+        || ua.contains("clash")
+        || ua.contains("mihomo");
+    let mut body = String::new();
+    let content_type = if want_yaml {
+        body.push_str(
+            "mixed-port: 7890\nallow-lan: false\nmode: rule\nlog-level: info\nproxies:\n",
+        );
+        for (node_id, domain, pbk) in &entries {
+            body.push_str(&format!(
+                "  - name: \"15h1VPN-{node_id}\"\n    type: vless\n    server: {domain}\n    port: 443\n    uuid: \"{}\"\n    udp: true\n    tls: true\n    servername: {domain}\n    client-fingerprint: chrome\n    alpn:\n      - h2\n    reality-opts:\n      public-key: \"{pbk}\"\n      short-id: \"{SHORT_ID}\"\n    network: xhttp\n    xhttp-opts:\n      path: \"{XHTTP_PATH}\"\n      host: {domain}\n      mode: stream-one\n",
+                user.uuid
+            ));
+        }
+        body.push_str("proxy-groups:\n  - name: \"15h1VPN\"\n    type: select\n    proxies:\n");
+        for (node_id, _, _) in &entries {
+            body.push_str(&format!("      - \"15h1VPN-{node_id}\"\n"));
+        }
+        body.push_str("rules:\n  - MATCH,15h1VPN\n");
+        "text/yaml; charset=utf-8"
+    } else {
+        let mut links = Vec::new();
+        for (node_id, domain, pbk) in &entries {
             links.push(format!(
                 "vless://{}@{}:443?type=xhttp&encryption=none&security=reality&pbk={}&fp=chrome&sni={}&sid={}&spx=%2F&path={}&mode=auto#15h1VPN-{}",
                 user.uuid,
@@ -424,24 +469,23 @@ async fn subscription(State(app): State<App>, Path(id): Path<String>) -> axum::r
                 domain,
                 SHORT_ID,
                 XHTTP_PATH.replace('/', "%2F"),
-                node.id
+                node_id
             ));
         }
-    }
-    if links.is_empty() {
-        return (StatusCode::NOT_FOUND, "no entry nodes").into_response();
-    }
-    use base64::Engine;
-    let body = base64::engine::general_purpose::STANDARD.encode(links.join("\n"));
-    (
-        [
-            ("content-type", "text/plain; charset=utf-8"),
-            ("cache-control", "no-store"),
-            ("access-control-allow-origin", "*"),
-        ],
-        body,
-    )
-        .into_response()
+        body = base64::engine::general_purpose::STANDARD.encode(links.join("\n"));
+        "text/plain; charset=utf-8"
+    };
+    let web = format!("https://sub.15h1.ru/?id={}", user.uuid);
+    Response::builder()
+        .header("content-type", content_type)
+        .header("cache-control", "no-store")
+        .header("access-control-allow-origin", "*")
+        .header("profile-title", "base64:MTVoMVZQTg==")
+        .header("profile-update-interval", "12")
+        .header("profile-web-page-url", web)
+        .header("support-url", "https://t.me/lzvrpr")
+        .body(Body::from(body))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
 async fn ui() -> axum::response::Response {
