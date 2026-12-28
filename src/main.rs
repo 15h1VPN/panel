@@ -475,7 +475,7 @@ async fn subscription(
         body = base64::engine::general_purpose::STANDARD.encode(links.join("\n"));
         "text/plain; charset=utf-8"
     };
-    let web = format!("https://sub.15h1.ru/?id={}", user.uuid);
+    let web = format!("https://sub.15h1.ru/{}", user.uuid);
     Response::builder()
         .header("content-type", content_type)
         .header("cache-control", "no-store")

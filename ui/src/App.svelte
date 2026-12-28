@@ -79,7 +79,7 @@ async function setRoute(user: User, route: string) {
 let copiedFor = $state("");
 async function copySub(user: User) {
   try {
-    await navigator.clipboard.writeText(`${location.origin}/sub/${user.uuid}`);
+    await navigator.clipboard.writeText(`https://sub.15h1.ru/${user.uuid}`);
     copiedFor = user.name;
   } catch {
     copiedFor = "";

@@ -12627,7 +12627,7 @@ function App($$anchor, $$props) {
   let copiedFor = state("");
   async function copySub(user) {
     try {
-      await navigator.clipboard.writeText(`${location.origin}/sub/${user.uuid}`);
+      await navigator.clipboard.writeText(`https://sub.15h1.ru/${user.uuid}`);
       set(copiedFor, user.name, true);
     } catch {
       set(copiedFor, "");
