@@ -724,7 +724,10 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
                 }
                 config.user_via(u, &node.id)
             } else if node.exit {
-                config.exit_has_user(u, &node.id).then(|| node.id.clone())
+                if !config.exit_has_user(u, &node.id) {
+                    return None;
+                }
+                Some(node.id.clone())
             } else {
                 None
             };
