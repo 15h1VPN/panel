@@ -3,18 +3,21 @@ import { Button, Input, Switch, Tabs, Iris } from "crystallix-ui";
 
 type Node = { id: string; address: string; entry: boolean; exit: boolean; enabled: boolean; country: string | null };
 const countries = ["ru", "pl", "nl", "de", "fi", "fr", "gb", "us", "tr", "kz", "se", "ch", "ee", "lv", "lt", "at", "cz", "no", "dk", "it", "es", "jp", "sg", "ca", "hk", "rs", "ge", "am", "ae", "md"];
-type User = { name: string; uuid: string; route: string | null; routes: Record<string, string>; enabled: boolean };
+type User = { name: string; uuid: string; route: string | null; routes: Record<string, string>; squad: string | null; enabled: boolean };
+type Squad = { name: string; routes: Record<string, string> };
 const columns = ["Нода", "Адрес", "Вход", "Выход", "Статус"];
 
 let token = $state("");
 let draft = $state("");
-let view = $state<"overview" | "nodes" | "users" | "node">("overview");
+let view = $state<"overview" | "nodes" | "users" | "squads" | "node">("overview");
 let nodes = $state<Node[]>([]);
 let users = $state<User[]>([]);
+let squads = $state<Squad[]>([]);
 let error = $state("");
 let nodeId = $state("");
 let nodeForm = $state({ id: "lamgering-pl-1", address: "", entry: true, exit: false, key: "", country: "pl" });
-let userForm = $state({ name: "", route: "" });
+let userForm = $state({ name: "", route: "", squad: "" });
+let squadForm = $state({ name: "" });
 let editing = $state<User | null>(null);
 
 async function api(path: string, method = "GET", body?: unknown) {
@@ -32,6 +35,7 @@ async function refresh() {
     const data = await api("/api/overview");
     nodes = data.nodes;
     users = data.users;
+    squads = data.squads ?? [];
     error = "";
   } catch (e) {
     error = String(e);
@@ -64,9 +68,40 @@ async function setCountry(node: Node, country: string) {
 
 async function createUser() {
   try {
-    await api("/api/user", "POST", userForm);
+    await api("/api/user", "POST", { name: userForm.name, route: userForm.route || null, squad: userForm.squad || null });
     await refresh();
     userForm.name = "";
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function createSquad() {
+  try {
+    await api("/api/squad", "POST", { name: squadForm.name, routes: {} });
+    await refresh();
+    squadForm.name = "";
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function setSquadRoutes(squad: Squad, entry: string, exit: string) {
+  try {
+    const routes = { ...squad.routes };
+    if (exit) routes[entry] = exit;
+    else delete routes[entry];
+    await api(`/api/squad/${encodeURIComponent(squad.name)}/routes`, "POST", { routes });
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+async function setUserSquad(user: User, squad: string) {
+  try {
+    await api(`/api/user/${user.name}/squad`, "POST", { squad: squad || null });
+    await refresh();
   } catch (e) {
     error = String(e);
   }
@@ -135,6 +170,7 @@ async function copySub(user: User) {
       { id: "overview", title: "Обзор", content: overview },
       { id: "nodes", title: "Ноды", content: nodesTab },
       { id: "users", title: "Клиенты", content: usersTab },
+      { id: "squads", title: "Группы", content: squadsTab },
       { id: "node", title: "Конфиг ноды", content: nodeTab },
     ]}
   />
@@ -197,11 +233,21 @@ async function copySub(user: User) {
       {#each nodes.filter((n) => n.exit) as n}<option value={n.id}>{n.id}</option>{/each}
     </select>
   </label>
+  <label>Группа
+    <select bind:value={userForm.squad}>
+      <option value="">—</option>
+      {#each squads as s}<option value={s.name}>{s.name}</option>{/each}
+    </select>
+  </label>
   <Button onclick={createUser}>Создать клиента</Button>
   {#each users as u}
     <div class="cx-row">
       <b>{u.name}</b><code>{u.uuid}</code>
       <span>{u.enabled ? "активен" : "отключён"}</span>
+      <select aria-label={`Группа ${u.name}`} value={u.squad ?? ""} onchange={(e) => setUserSquad(u, e.currentTarget.value)}>
+        <option value="">без группы</option>
+        {#each squads as s}<option value={s.name}>{s.name}</option>{/each}
+      </select>
       <select aria-label={`Маршрут ${u.name}`} value={u.route ?? ""} onchange={(e) => setRoute(u, e.currentTarget.value)}>
         <option value="">Напрямую</option>
         {#each nodes.filter((n) => n.exit) as n}<option value={n.id}>{n.id}</option>{/each}
@@ -217,6 +263,26 @@ async function copySub(user: User) {
       <Button variant="outline" onclick={() => copySub(u)}>{copiedFor === u.name ? "Ссылка скопирована" : "Копировать подписку"}</Button>
       <Button variant="outline" onclick={() => toggleUser(u)}>{u.enabled ? "Отключить" : "Включить"}</Button>
     </div>
+  {/each}
+{/snippet}
+
+{#snippet squadsTab()}
+  <Input label="Название группы" bind:value={squadForm.name} />
+  <Button onclick={createSquad}>Создать группу</Button>
+  {#each squads as s}
+    <div class="cx-row">
+      <b>{s.name}</b>
+      {#each nodes.filter((n) => n.enabled && n.entry) as entry}
+        <label>{entry.id} →
+          <select aria-label={`${s.name} ${entry.id}`} value={s.routes?.[entry.id] ?? ""} onchange={(e) => setSquadRoutes(s, entry.id, e.currentTarget.value)}>
+            <option value="">нет доступа</option>
+            {#each nodes.filter((n) => n.enabled && n.exit) as exit}<option value={exit.id}>{exit.id}</option>{/each}
+          </select>
+        </label>
+      {/each}
+    </div>
+  {:else}
+    <p>Групп пока нет.</p>
   {/each}
 {/snippet}
 

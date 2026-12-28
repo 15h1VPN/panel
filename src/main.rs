@@ -140,6 +140,17 @@ struct User {
     /// and limits the subscription to the listed entries.
     #[serde(default)]
     routes: BTreeMap<String, String>,
+    /// Squad whose `routes` apply when the user has no own `routes`.
+    #[serde(default)]
+    squad: Option<String>,
+}
+
+/// Group of users with shared chains (entry node id -> exit node id).
+#[derive(Clone, Serialize, Deserialize)]
+struct Squad {
+    name: String,
+    #[serde(default)]
+    routes: BTreeMap<String, String>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -148,15 +159,25 @@ struct Config {
     nodes: BTreeMap<String, Node>,
     #[serde(default)]
     users: BTreeMap<String, User>,
+    #[serde(default)]
+    squads: BTreeMap<String, Squad>,
 }
 
 impl Config {
+    /// Chains that apply to a user: own `routes`, else the squad's `routes`; `None` = legacy `route`.
+    fn effective_routes<'a>(&'a self, user: &'a User) -> Option<&'a BTreeMap<String, String>> {
+        if !user.routes.is_empty() {
+            return Some(&user.routes);
+        }
+        let squad = self.squads.get(user.squad.as_deref()?)?;
+        (!squad.routes.is_empty()).then_some(&squad.routes)
+    }
+
     /// Exit a user is forwarded to through `entry_id`, if that exit is enabled.
     fn user_via(&self, user: &User, entry_id: &str) -> Option<String> {
-        let exit_id = if user.routes.is_empty() {
-            user.route.as_deref()
-        } else {
-            user.routes.get(entry_id).map(String::as_str)
+        let exit_id = match self.effective_routes(user) {
+            Some(routes) => routes.get(entry_id).map(String::as_str),
+            None => user.route.as_deref(),
         }?;
         self.nodes
             .get(exit_id)
@@ -166,16 +187,32 @@ impl Config {
 
     /// Whether an entry node accepts this user: a routed subscription only opens its mapped entries.
     fn entry_has_user(&self, user: &User, entry_id: &str) -> bool {
-        user.routes.is_empty() || user.routes.contains_key(entry_id)
+        match self.effective_routes(user) {
+            Some(routes) => routes.contains_key(entry_id),
+            None => true,
+        }
     }
 
     /// Whether an exit node accepts this user: a mapped exit is used by at least one entry.
     fn exit_has_user(&self, user: &User, exit_id: &str) -> bool {
-        if user.routes.is_empty() {
-            user.route.as_deref() == Some(exit_id)
-        } else {
-            user.routes.values().any(|r| r == exit_id)
+        match self.effective_routes(user) {
+            Some(routes) => routes.values().any(|r| r == exit_id),
+            None => user.route.as_deref() == Some(exit_id),
         }
+    }
+
+    fn valid_routes(&self, routes: &BTreeMap<String, String>) -> std::result::Result<(), Failure> {
+        for (entry, exit) in routes {
+            valid_name(entry, "entry")?;
+            valid_name(exit, "exit")?;
+            if !self.nodes.get(entry).is_some_and(|n| n.enabled && n.entry) {
+                return Err(fail("entry must be an enabled entry"));
+            }
+            if !self.nodes.get(exit).is_some_and(|n| n.enabled && n.exit) {
+                return Err(fail("route must be an enabled exit"));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -275,7 +312,9 @@ async fn overview(State(app): State<App>, headers: HeaderMap) -> Api {
     users.sort_by(|a, b| a.name.cmp(&b.name));
     let mut nodes: Vec<_> = config.nodes.values().collect();
     nodes.sort_by(|a, b| a.id.cmp(&b.id));
-    json(serde_json::json!({"nodes": nodes, "users": users}))
+    let mut squads: Vec<_> = config.squads.values().collect();
+    squads.sort_by(|a, b| a.name.cmp(&b.name));
+    json(serde_json::json!({"nodes": nodes, "users": users, "squads": squads}))
 }
 
 #[derive(Deserialize)]
@@ -395,6 +434,8 @@ async fn set_node_country(
 struct UserInput {
     name: String,
     route: Option<String>,
+    #[serde(default)]
+    squad: Option<String>,
 }
 
 async fn create_user(
@@ -416,6 +457,11 @@ async fn create_user(
     {
         return Err(fail("route must be an enabled exit"));
     }
+    if let Some(squad) = &input.squad
+        && !config.squads.contains_key(squad)
+    {
+        return Err(fail("squad does not exist"));
+    }
     let uuid = fs::read_to_string("/proc/sys/kernel/random/uuid")
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
         .trim()
@@ -431,6 +477,7 @@ async fn create_user(
             route: input.route,
             enabled: true,
             routes: BTreeMap::new(),
+            squad: input.squad,
         },
     );
     app.save(&config)
@@ -540,25 +587,103 @@ async fn set_user_routes(
 ) -> Api {
     denied(&app, &headers)?;
     let mut config = app.state.lock().await;
-    for (entry, exit) in &change.routes {
-        valid_name(entry, "entry")?;
-        valid_name(exit, "exit")?;
-        if !config
-            .nodes
-            .get(entry)
-            .is_some_and(|n| n.enabled && n.entry)
-        {
-            return Err(fail("entry must be an enabled entry"));
-        }
-        if !config.nodes.get(exit).is_some_and(|n| n.enabled && n.exit) {
-            return Err(fail("route must be an enabled exit"));
-        }
-    }
+    config.valid_routes(&change.routes)?;
     let user = config
         .users
         .get_mut(&name)
         .ok_or((StatusCode::NOT_FOUND, "no user".to_string()))?;
     user.routes = change.routes;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name}))
+}
+
+#[derive(Deserialize)]
+struct SquadChange {
+    squad: Option<String>,
+}
+
+async fn set_user_squad(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(change): Json<SquadChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    if let Some(squad) = &change.squad
+        && !config.squads.contains_key(squad)
+    {
+        return Err(fail("squad does not exist"));
+    }
+    let user = config
+        .users
+        .get_mut(&name)
+        .ok_or((StatusCode::NOT_FOUND, "no user".to_string()))?;
+    user.squad = change.squad;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name}))
+}
+
+#[derive(Deserialize)]
+struct SquadInput {
+    name: String,
+    #[serde(default)]
+    routes: BTreeMap<String, String>,
+}
+
+/// Squad names are display labels: letters in any case, digits, `-` and `_`.
+fn valid_squad_name(value: &str) -> std::result::Result<(), Failure> {
+    if value.is_empty()
+        || value.len() > 63
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
+        return Err(fail("invalid squad name"));
+    }
+    Ok(())
+}
+
+async fn create_squad(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Json(input): Json<SquadInput>,
+) -> Api {
+    denied(&app, &headers)?;
+    valid_squad_name(&input.name)?;
+    let mut config = app.state.lock().await;
+    if config.squads.contains_key(&input.name) {
+        return Err(fail("squad exists"));
+    }
+    config.valid_routes(&input.routes)?;
+    config.squads.insert(
+        input.name.clone(),
+        Squad {
+            name: input.name.clone(),
+            routes: input.routes,
+        },
+    );
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": input.name}))
+}
+
+async fn set_squad_routes(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(change): Json<RoutesChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    config.valid_routes(&change.routes)?;
+    let squad = config
+        .squads
+        .get_mut(&name)
+        .ok_or((StatusCode::NOT_FOUND, "no squad".to_string()))?;
+    squad.routes = change.routes;
     app.save(&config)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     json(serde_json::json!({"name": name}))
@@ -634,7 +759,7 @@ async fn subscription(
     let mut raw: Vec<(&Node, String, String)> = Vec::new();
     for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
         // A mapped subscription publishes only its entries; a route-based one keeps every entry.
-        if !user.routes.is_empty() && config.user_via(user, &node.id).is_none() {
+        if config.effective_routes(user).is_some() && config.user_via(user, &node.id).is_none() {
             continue;
         }
         if let Some(pbk) = &node.reality_pub {
@@ -760,6 +885,9 @@ fn main() -> Result {
         .route("/api/user/{name}", post(set_user))
         .route("/api/user/{name}/route", post(set_user_route))
         .route("/api/user/{name}/routes", post(set_user_routes))
+        .route("/api/user/{name}/squad", post(set_user_squad))
+        .route("/api/squad", post(create_squad))
+        .route("/api/squad/{name}/routes", post(set_squad_routes))
         .route("/sub/{uuid}", get(subscription))
         .fallback(get(ui))
         .with_state(app);
