@@ -41,6 +41,10 @@ struct User {
     uuid: String,
     route: Option<String>,
     enabled: bool,
+    /// Per-entry exits: entry node id -> exit node id. Non-empty overrides `route`
+    /// and limits the subscription to the listed entries.
+    #[serde(default)]
+    routes: BTreeMap<String, String>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -49,6 +53,35 @@ struct Config {
     nodes: BTreeMap<String, Node>,
     #[serde(default)]
     users: BTreeMap<String, User>,
+}
+
+impl Config {
+    /// Exit a user is forwarded to through `entry_id`, if that exit is enabled.
+    fn user_via(&self, user: &User, entry_id: &str) -> Option<String> {
+        let exit_id = if user.routes.is_empty() {
+            user.route.as_deref()
+        } else {
+            user.routes.get(entry_id).map(String::as_str)
+        }?;
+        self.nodes
+            .get(exit_id)
+            .is_some_and(|n| n.enabled && n.exit)
+            .then(|| exit_id.to_owned())
+    }
+
+    /// Whether an entry node accepts this user: a routed subscription only opens its mapped entries.
+    fn entry_has_user(&self, user: &User, entry_id: &str) -> bool {
+        user.routes.is_empty() || user.routes.contains_key(entry_id)
+    }
+
+    /// Whether an exit node accepts this user: a mapped exit is used by at least one entry.
+    fn exit_has_user(&self, user: &User, exit_id: &str) -> bool {
+        if user.routes.is_empty() {
+            user.route.as_deref() == Some(exit_id)
+        } else {
+            user.routes.values().any(|r| r == exit_id)
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -264,6 +297,7 @@ async fn create_user(
             uuid,
             route: input.route,
             enabled: true,
+            routes: BTreeMap::new(),
         },
     );
     app.save(&config)
@@ -359,6 +393,44 @@ async fn set_user_route(
     json(serde_json::json!({"name": name}))
 }
 
+#[derive(Deserialize)]
+struct RoutesChange {
+    routes: BTreeMap<String, String>,
+}
+
+/// Per-entry exits: entry node id -> exit node id. An empty map falls back to `route`.
+async fn set_user_routes(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(change): Json<RoutesChange>,
+) -> Api {
+    denied(&app, &headers)?;
+    let mut config = app.state.lock().await;
+    for (entry, exit) in &change.routes {
+        valid_name(entry, "entry")?;
+        valid_name(exit, "exit")?;
+        if !config
+            .nodes
+            .get(entry)
+            .is_some_and(|n| n.enabled && n.entry)
+        {
+            return Err(fail("entry must be an enabled entry"));
+        }
+        if !config.nodes.get(exit).is_some_and(|n| n.enabled && n.exit) {
+            return Err(fail("route must be an enabled exit"));
+        }
+    }
+    let user = config
+        .users
+        .get_mut(&name)
+        .ok_or((StatusCode::NOT_FOUND, "no user".to_string()))?;
+    user.routes = change.routes;
+    app.save(&config)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    json(serde_json::json!({"name": name}))
+}
+
 async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<String>) -> Api {
     let config = app.state.lock().await;
     let node = config
@@ -387,12 +459,18 @@ async fn node_config(State(app): State<App>, headers: HeaderMap, Path(id): Path<
         .users
         .values()
         .filter(|u| u.enabled)
-        .map(|u| {
-            let via = u
-                .route
-                .as_deref()
-                .filter(|r| config.nodes.get(*r).is_some_and(|n| n.enabled && n.exit));
-            serde_json::json!({"name": u.name, "uuid": u.uuid, "via": via})
+        .filter_map(|u| {
+            let via = if node.entry {
+                if !config.entry_has_user(u, &node.id) {
+                    return None;
+                }
+                config.user_via(u, &node.id)
+            } else if node.exit {
+                config.exit_has_user(u, &node.id).then(|| node.id.clone())
+            } else {
+                None
+            };
+            Some(serde_json::json!({"name": u.name, "uuid": u.uuid, "via": via}))
         })
         .collect();
     json(serde_json::json!({
@@ -422,6 +500,10 @@ async fn subscription(
     };
     let mut entries: Vec<(String, String, String)> = Vec::new();
     for node in config.nodes.values().filter(|n| n.enabled && n.entry) {
+        // A mapped subscription publishes only its entries; a route-based one keeps every entry.
+        if !user.routes.is_empty() && config.user_via(user, &node.id).is_none() {
+            continue;
+        }
         if let Some(pbk) = &node.reality_pub {
             let domain = format!("{}.15h1.ru", node.id);
             entries.push((node.id.clone(), domain, pbk.clone()));
@@ -524,6 +606,7 @@ fn main() -> Result {
         .route("/api/user", post(create_user))
         .route("/api/user/{name}", post(set_user))
         .route("/api/user/{name}/route", post(set_user_route))
+        .route("/api/user/{name}/routes", post(set_user_routes))
         .route("/sub/{uuid}", get(subscription))
         .fallback(get(ui))
         .with_state(app);

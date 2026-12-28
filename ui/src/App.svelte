@@ -2,7 +2,7 @@
 import { Button, Input, Switch, Tabs, Iris } from "crystallix-ui";
 
 type Node = { id: string; address: string; entry: boolean; exit: boolean; enabled: boolean };
-type User = { name: string; uuid: string; route: string | null; enabled: boolean };
+type User = { name: string; uuid: string; route: string | null; routes: Record<string, string>; enabled: boolean };
 const columns = ["Нода", "Адрес", "Вход", "Выход", "Статус"];
 
 let token = $state("");
@@ -76,6 +76,24 @@ async function setRoute(user: User, route: string) {
   }
 }
 
+async function setRoutes(user: User, entry: string, exit: string) {
+  try {
+    const routes = { ...user.routes };
+    if (exit) routes[entry] = exit;
+    else delete routes[entry];
+    await api(`/api/user/${user.name}/routes`, "POST", { routes });
+    await refresh();
+  } catch (e) {
+    error = String(e);
+  }
+}
+
+function routeLabel(u: User) {
+  const pairs = Object.entries(u.routes ?? {});
+  if (pairs.length) return pairs.map(([entry, exit]) => `${entry} → ${exit}`).join(", ");
+  return u.route ?? "прямой выход";
+}
+
 let copiedFor = $state("");
 async function copySub(user: User) {
   try {
@@ -115,7 +133,7 @@ async function copySub(user: User) {
 {#snippet overview()}
   <h2>Инфраструктура</h2>
   {#each users as u}
-    <div class="cx-row"><b>{u.name}</b><code>{u.uuid}</code><span>{u.route ?? "прямой выход"}</span></div>
+    <div class="cx-row"><b>{u.name}</b><code>{u.uuid}</code><span>{routeLabel(u)}</span></div>
   {:else}
     <p>Клиентов пока нет.</p>
   {/each}
@@ -166,6 +184,14 @@ async function copySub(user: User) {
         <option value="">Напрямую</option>
         {#each nodes.filter((n) => n.exit) as n}<option value={n.id}>{n.id}</option>{/each}
       </select>
+      {#each nodes.filter((n) => n.enabled && n.entry) as entry}
+        <label>{entry.id} →
+          <select aria-label={`${entry.id} ${u.name}`} value={u.routes?.[entry.id] ?? ""} onchange={(e) => setRoutes(u, entry.id, e.currentTarget.value)}>
+            <option value="">нет в подписке</option>
+            {#each nodes.filter((n) => n.enabled && n.exit) as exit}<option value={exit.id}>{exit.id}</option>{/each}
+          </select>
+        </label>
+      {/each}
       <Button variant="outline" onclick={() => copySub(u)}>{copiedFor === u.name ? "Ссылка скопирована" : "Копировать подписку"}</Button>
       <Button variant="outline" onclick={() => toggleUser(u)}>{u.enabled ? "Отключить" : "Включить"}</Button>
     </div>
