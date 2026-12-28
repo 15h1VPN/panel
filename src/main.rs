@@ -1067,11 +1067,15 @@ fn node_key_allowed(
     headers: &HeaderMap,
     query: &HashMap<String, String>,
 ) -> bool {
-    query.get("key").is_some_and(|k| k == &node.key)
-        || headers
-            .get("authorization")
-            .and_then(|h| h.to_str().ok())
-            .is_some_and(|v| v == format!("Bearer {}", app.admin))
+    if query.get("key").is_some_and(|k| k == &node.key) {
+        return true;
+    }
+    headers
+        .get("authorization")
+        .and_then(|h| h.to_str().ok())
+        .is_some_and(|v| {
+            v == format!("Bearer {}", node.key) || v == format!("Bearer {}", app.admin)
+        })
 }
 
 async fn install_script_handler(
